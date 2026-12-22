@@ -53,7 +53,7 @@ export function render({ id }) {
         ${cred ? msiHTML(c) : `<div class="seccion">${tarjetaApartadoHTML(c)}</div>`}
         <section class="seccion">
             <div class="seccion-head"><h2>Movimientos</h2><span class="card-meta">${txs.length}</span></div>
-            <div class="card card-flush">${txs.length ? txAgrupadasHTML(txs.slice(0, 60)) : vacioHTML('list', 'Sin movimientos en esta cuenta.')}
+            <div class="card card-flush">${txs.length ? txAgrupadasHTML(txs.slice(0, 60)) : vacioHTML('list', 'Sin movimientos en esta cuenta.', '<button class="btn btn-soft btn-sm" data-action="nuevo">Registrar uno</button>')}
             ${txs.length > 60 ? `<div style="padding:14px 18px;"><a class="btn btn-soft btn-block" href="#/movimientos?cuenta=${encodeURIComponent(id)}">Ver todos</a></div>` : ''}</div>
         </section>`;
 }

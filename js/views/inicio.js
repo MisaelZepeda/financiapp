@@ -4,7 +4,7 @@ import { guardarAjustes } from '../core/actions.js';
 import { icon } from '../lib/icons.js';
 import { money, moneyPartes, pct, escapeHtml, nombreMes, nombreMesAnio, cuandoRelativo } from '../lib/format.js';
 import { pendienteRevisar } from '../components/por-revisar.js';
-import { cuentaFilaHTML, vacioHTML, colorCategoria } from '../components/piezas.js';
+import { cuentaFilaHTML, vacioHTML, vacioTlacoHTML, colorCategoria } from '../components/piezas.js';
 import { barrasIngresosGastos, sparkline, donaCategorias, MAX_SERIES } from '../components/graficas.js';
 import { seriePatrimonio } from '../domain/saldos.js';
 import { resumenMes, serieMensual, variacion } from '../domain/analisis.js';
@@ -51,7 +51,7 @@ function heroHTML() {
 
 function cuentasHTML() {
     const cuentas = sel.cuentas();
-    if (!cuentas.length) return `<section class="card">${vacioHTML('landmark', 'Agrega tu primera cuenta para empezar.', '<a class="btn btn-primary btn-sm" href="#/cuentas">Agregar cuenta</a>')}</section>`;
+    if (!cuentas.length) return `<section class="card">${vacioTlacoHTML('contento', '¡Hola! Soy Tlaco', 'Agrega tu primera cuenta y aquí verás tu dinero, tus movimientos y lo que viene.', `<button class="btn btn-primary" data-action="nuevaCuenta">${icon('plus')}Agregar cuenta</button>`)}</section>`;
     // En Inicio no se muestran las cuentas en ceros (en Cuentas sí).
     const enCeros = (c) => Math.abs(sel.saldo(c.id)) < 0.005;
     const visibles = cuentas.filter(c => !enCeros(c));

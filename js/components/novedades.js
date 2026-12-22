@@ -41,7 +41,7 @@ export function ofrecerNovedades() {
     esperando = true;
     const intentar = () => {
         if (!pendiente()) { esperando = false; return; }
-        const ocupada = !document.getElementById('cargando').hidden || hojaAbierta() || document.querySelector('.capa, .historias');
+        const ocupada = !document.getElementById('cargando').hidden || hojaAbierta() || document.querySelector('.capa:not(.saliendo), .historias');
         if (ocupada) { setTimeout(intentar, 800); return; }
         esperando = false;
         abrirNovedades();

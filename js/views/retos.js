@@ -6,7 +6,7 @@ import { on } from '../core/eventos.js';
 import * as A from '../core/actions.js';
 import { icon } from '../lib/icons.js';
 import { money, escapeHtml, fechaCorta } from '../lib/format.js';
-import { vacioHTML } from '../components/piezas.js';
+import { vacioTlacoHTML } from '../components/piezas.js';
 import { abrirHoja, cerrarHoja, hojaAbierta, toast, confirmar } from '../components/capas.js';
 import { tlacoSVG } from '../components/tlaco.js';
 import { confeti } from '../components/efectos.js';
@@ -48,11 +48,12 @@ export function retosHTML() {
     const recien = todos.find(x => x.e.estado === 'cumplido' && !x.r.celebrado);
     const tlaco = recien
         ? `<section class="card reto-tlaco">${tlacoSVG('celebrando', { tamano: 72 })}<div><b>¡Cumpliste un reto!</b><p>${escapeHtml(tituloReto(recien.r, nombreCat(recien.r.categoriaId)))}. ¡Así se hace!</p></div></section>`
-        : `<section class="card reto-tlaco">${tlacoSVG(activos.length ? 'contento' : 'tranquilo', { tamano: 72 })}<div><b>${activos.length ? 'Vas muy bien' : '¿Un reto corto?'}</b>
-            <p>${activos.length ? 'Cada día que cumples cuenta. Yo llevo la cuenta por ti.' : 'Los hábitos se forman de a poquito. Elige uno de unos días y te acompaño.'}${cumplidos ? ` Llevas <b>${cumplidos}</b> reto${cumplidos === 1 ? '' : 's'} cumplido${cumplidos === 1 ? '' : 's'}.` : ''}</p></div></section>`;
+        : `<section class="card reto-tlaco">${tlacoSVG('contento', { tamano: 72 })}<div><b>Vas muy bien</b>
+            <p>Cada día que cumples cuenta. Yo llevo la cuenta por ti.${cumplidos ? ` Llevas <b>${cumplidos}</b> reto${cumplidos === 1 ? '' : 's'} cumplido${cumplidos === 1 ? '' : 's'}.` : ''}</p></div></section>`;
+    if (!activos.length && !recien) return `<section class="card">${vacioTlacoHTML('contento', '¿Un reto corto?', `Unos días sin gastar en algo, un tope diario o registrar todos los días. Elige uno y te acompaño.${cumplidos ? ` Llevas ${cumplidos} cumplido${cumplidos === 1 ? '' : 's'}.` : ''}`, `<button class="btn btn-primary" data-action="nuevoReto">${icon('plus')}Nuevo reto</button>`)}</section>${historialHTML(pasados)}`;
     return `${tlaco}
         <div class="acciones-top"><span class="hint">${activos.length ? `${activos.length} reto${activos.length === 1 ? '' : 's'} en curso` : 'Sin retos en curso'}</span><button class="btn btn-primary" data-action="nuevoReto">${icon('plus')}Nuevo reto</button></div>
-        ${activos.length ? activos.map(retoActivoHTML).join('') : `<section class="card">${vacioHTML('target', 'Empieza un reto: unos días sin gastar en algo, un tope diario o registrar todos los días.')}</section>`}
+        ${activos.map(retoActivoHTML).join('')}
         ${historialHTML(pasados)}`;
 }
 

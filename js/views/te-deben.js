@@ -7,7 +7,7 @@ import { on } from '../core/eventos.js';
 import { guardarTransaccion } from '../core/actions.js';
 import { icon } from '../lib/icons.js';
 import { money, escapeHtml, fechaCorta, fechaLarga, cuandoRelativo } from '../lib/format.js';
-import { vacioHTML } from '../components/piezas.js';
+import { vacioTlacoHTML } from '../components/piezas.js';
 import { abrirHoja, cerrarHoja, toast } from '../components/capas.js';
 import { confeti, monedaAlcancia } from '../components/efectos.js';
 import { abrirRegistro } from '../components/registro.js';
@@ -54,7 +54,7 @@ function personaHTML(d) {
 
 export function render() {
     const lista = deudas();
-    if (!lista.length) return `<section class="card">${vacioHTML('share', 'Cuando hagas una compra por alguien más, regístrala como gasto y marca "Es una compra para alguien más". Aquí verás lo que te debe y cada abono, sin que cuente como gasto ni ingreso tuyo.', `<button class="btn btn-primary btn-sm" data-action="tdNueva">${icon('plus')}Registrar una compra</button>`)}</section>`;
+    if (!lista.length) return `<section class="card">${vacioTlacoHTML('tranquilo', 'Nadie te debe nada', 'Si compras algo para alguien más, regístralo aquí. Verás cuánto te debe y cada abono, sin que cuente como gasto ni ingreso tuyo.', `<button class="btn btn-primary" data-action="tdNueva">${icon('plus')}Registrar una compra</button>`)}</section>`;
     const activas = lista.filter(d => !d.saldada), saldadas = lista.filter(d => d.saldada);
     const vencido = activas.reduce((a, d) => a + d.vencido, 0);
     return `<section class="card td-resumen">

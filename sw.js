@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v72'; // v72: Registro más corto: categoría, cuenta y guardar siempre a la vista
+const CACHE_NAME = 'morralla-cache-v73'; // v73: Pantallas vacías con Tlaco y transiciones más suaves
 
 const urlsToCache = [
     './',

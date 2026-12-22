@@ -4,7 +4,7 @@ import { sel } from '../core/store.js';
 import { on } from '../core/eventos.js';
 import { icon } from '../lib/icons.js';
 import { money, escapeHtml, nombreMesAnio } from '../lib/format.js';
-import { txAgrupadasHTML, vacioHTML } from '../components/piezas.js';
+import { txAgrupadasHTML, vacioTlacoHTML } from '../components/piezas.js';
 import { mesKey, ultimosMeses } from '../domain/fechas.js';
 import { partesDe, fraccionDelMes } from '../domain/analisis.js';
 import { coincide, textoDeMovimiento } from '../domain/buscar.js';
@@ -48,7 +48,8 @@ function listaHTML() {
     const resumen = `<div class="mov-resumen"><span>${txs.length} movimiento${txs.length === 1 ? '' : 's'}</span>
         ${ingresos ? `<span>Ingresos <b class="num privado pos">+${money(ingresos)}</b></span>` : ''}
         ${gastos ? `<span>Gastos <b class="num privado">${money(gastos)}</b></span>` : ''}</div>`;
-    if (!txs.length) return resumen + `<div class="card">${vacioHTML('search', 'No hay movimientos con estos filtros.', hayFiltros() ? '<button class="btn btn-soft btn-sm" data-action="movLimpiar">Quitar filtros</button>' : '')}</div>`;
+    if (!sel.transacciones().length) return `<div class="card">${vacioTlacoHTML('tranquilo', 'Aquí verás tus movimientos', 'Registra un gasto, un ingreso o una transferencia y aparecerá en esta lista.', `<button class="btn btn-primary" data-action="nuevo">${icon('plus')}Registrar movimiento</button>`)}</div>`;
+    if (!txs.length) return resumen + `<div class="card">${vacioTlacoHTML('sorprendido', 'No encontré movimientos', 'Ninguno coincide con lo que buscas. Prueba con otro mes o quita los filtros.', hayFiltros() ? '<button class="btn btn-soft" data-action="movLimpiar">Quitar filtros</button>' : '')}</div>`;
     return resumen + `<div class="card card-flush">${txAgrupadasHTML(txs.slice(0, f.limite))}
         ${txs.length > f.limite ? `<div style="padding:14px 18px;"><button class="btn btn-soft btn-block" data-action="movMas">Cargar más (${txs.length - f.limite})</button></div>` : ''}</div>`;
 }

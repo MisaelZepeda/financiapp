@@ -6,7 +6,7 @@ import { sel } from '../core/store.js';
 import { on } from '../core/eventos.js';
 import { icon } from '../lib/icons.js';
 import { money, pct, escapeHtml, nombreMes, nombreMesAnio, fechaCorta } from '../lib/format.js';
-import { vacioHTML, txFilaHTML, icoCat } from '../components/piezas.js';
+import { vacioHTML, vacioTlacoHTML, txFilaHTML, icoCat } from '../components/piezas.js';
 import { lineaPatrimonio, barrasIngresosGastos, lineasAnual } from '../components/graficas.js';
 import { seriePatrimonio } from '../domain/saldos.js';
 import { serieMensual, comparativaCategorias, gastosMasGrandes, gastosFrecuentes, tasaAhorro, insightPrincipal, porEtiqueta, comparativoAnual, gastoPorDia, nivelCalor } from '../domain/analisis.js';
@@ -154,7 +154,7 @@ function resumenMesHTML() {
 
 export function render() {
     const txs = sel.transacciones();
-    if (!txs.length) return `<section class="card">${vacioHTML('bar-chart', 'Registra movimientos para ver tu análisis.')}</section>`;
+    if (!txs.length) return `<section class="card">${vacioTlacoHTML('tranquilo', 'Todavía no hay qué analizar', 'Con tus primeros movimientos aparecerán aquí tus gráficas y comparaciones.', `<button class="btn btn-primary" data-action="nuevo">${icon('plus')}Registrar movimiento</button>`)}</section>`;
     const serie = serieMensual(txs, meses);
     const ins = insightPrincipal(txs);
     const mesesExport = ultimosMeses(12, mesKey()).reverse();

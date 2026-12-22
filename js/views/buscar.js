@@ -4,7 +4,7 @@ import { sel } from '../core/store.js';
 import { on } from '../core/eventos.js';
 import { icon } from '../lib/icons.js';
 import { money, escapeHtml, fechaCorta } from '../lib/format.js';
-import { vacioHTML, cuentaFilaHTML, txFilaHTML, icoCat } from '../components/piezas.js';
+import { vacioTlacoHTML, cuentaFilaHTML, txFilaHTML, icoCat } from '../components/piezas.js';
 import { FRECUENCIAS } from '../domain/recurrentes.js';
 import { buscarTodo } from '../domain/buscar.js';
 import { deudas } from './te-deben.js';
@@ -64,7 +64,7 @@ function resultadosHTML() {
         grupo(`Movimientos (${movs.length})`, movs.slice(0, MAX).map(t => `<div class="bq-mov"><span class="bq-fecha">${fechaCorta(t.fecha)} ${t.fecha.slice(0, 4)}</span>${txFilaHTML(t)}</div>`),
             movs.length > MAX ? `<div class="bq-pie"><a class="btn btn-soft btn-block" href="#/movimientos?q=${encodeURIComponent(q.trim())}">Ver los ${movs.length} en Movimientos</a></div>` : ''),
     ].join('');
-    return html || `<section class="card bq-vacio">${vacioHTML('search', `No encontré nada con "${q.trim()}".`)}</section>`;
+    return html || `<section class="card bq-vacio">${vacioTlacoHTML('sorprendido', 'No encontré nada', `Busqué "${q.trim()}" en toda la app. Prueba con menos letras o con el monto.`)}</section>`;
 }
 
 on('buscarTodo', (el) => { q = el.value; document.getElementById('bq-res').innerHTML = resultadosHTML(); }, 'input');

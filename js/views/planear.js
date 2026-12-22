@@ -5,7 +5,7 @@ import { on } from '../core/eventos.js';
 import * as A from '../core/actions.js';
 import { icon } from '../lib/icons.js';
 import { money, escapeHtml, fechaLarga, cuandoRelativo, nombreMesAnio } from '../lib/format.js';
-import { vacioHTML, colorCategoria, icoCat } from '../components/piezas.js';
+import { vacioTlacoHTML, colorCategoria, icoCat } from '../components/piezas.js';
 import { calendarioHTML } from './calendario.js';
 import { retosHTML, celebrarRetos } from './retos.js';
 import { abrirHoja, cerrarHoja, toast } from '../components/capas.js';
@@ -57,7 +57,7 @@ function presupuestosHTML() {
     return `${resumen}
         <section class="card" style="margin-top:14px;">
             <div class="card-head"><h2 class="card-title">Por categoría</h2><button class="link" data-action="editarPresupuestos">Ajustar límites</button></div>
-            ${con.length ? `<div class="lista">${filas}</div>` : vacioHTML('bar-chart', 'Define cuánto quieres gastar al mes en cada categoría.', '<button class="btn btn-primary btn-sm" data-action="editarPresupuestos">Definir presupuestos</button>')}
+            ${con.length ? `<div class="lista">${filas}</div>` : vacioTlacoHTML('tranquilo', 'Ponle un límite a tus gastos', 'Elige un tope al mes para las categorías que quieras y te aviso cuando te acerques.', '<button class="btn btn-primary" data-action="editarPresupuestos">Definir presupuestos</button>')}
             ${sin.length && con.length ? `<p class="lista-label" style="margin-top:14px;">Sin presupuesto</p><div class="chips">${sin.map(c => `<button class="chip chip-sm" data-action="editarCategoria" data-id="${escapeHtml(c.id)}">${icon(c.icono || 'tag')}${escapeHtml(c.nombre)}</button>`).join('')}</div>` : ''}
         </section>`;
 }
@@ -124,8 +124,9 @@ function metasHTML() {
             <div class="meta-btns"><button class="btn btn-primary btn-sm" data-action="abonarMeta" data-id="${escapeHtml(m.id)}">${icon('plus')}Abonar</button>${m.abonado > 0 ? `<button class="btn btn-soft btn-sm" data-action="retirarMeta" data-id="${escapeHtml(m.id)}">Retirar</button>` : ''}</div>
         </section>`;
     }).join('');
+    if (!metas.length) return `<section class="card">${vacioTlacoHTML('contento', '¿Para qué quieres ahorrar?', 'Un viaje, un fondo de emergencia, una compra grande. Ponle nombre y monto, y aquí verás cuánto llevas.', `<button class="btn btn-primary" data-action="nuevaMeta">${icon('plus')}Nueva meta</button>`)}</section>`;
     return `<div class="acciones-top"><button class="btn btn-primary" data-action="nuevaMeta">${icon('plus')}Nueva meta</button></div>
-        ${metas.length ? `<div class="metas-grid">${tarjetas}</div>` : `<section class="card">${vacioHTML('target', 'Aparta dinero para algo que quieras: un viaje, un fondo de emergencia, una compra grande.')}</section>`}`;
+        <div class="metas-grid">${tarjetas}</div>`;
 }
 
 // ---------- Recurrentes ----------
@@ -176,9 +177,10 @@ function recurrentesHTML() {
         </div>`;
     };
     const mensualGasto = recs.filter(r => r.activo !== false && r.tipo === 'gasto').reduce((a, r) => a + r.monto * (r.frecuencia === 'semanal' ? 4.33 : r.frecuencia === 'quincenal' ? 2 : 1), 0);
+    if (!recs.length) return `<section class="card">${vacioTlacoHTML('tranquilo', 'Lo que se repite, una sola vez', 'Agrega tu renta, tus suscripciones o tu nómina, y te recuerdo cuando toque registrarlas.', `<button class="btn btn-primary" data-action="nuevoRecurrente">${icon('plus')}Nuevo pago fijo</button>`)}</section>${sugerenciasHTML()}`;
     return `${pend.length ? `<div class="banner">${icon('repeat')}<p><b>${pend.length}</b> pago${pend.length > 1 ? 's' : ''} fijo${pend.length > 1 ? 's' : ''} por registrar.</p><button class="btn btn-primary btn-sm" data-action="generarPendientes">Registrar todos</button></div>` : ''}
         <div class="acciones-top"><span class="hint">Gasto fijo aprox.: <b class="privado">${money(mensualGasto)}</b> al mes</span><button class="btn btn-primary" data-action="nuevoRecurrente">${icon('plus')}Nuevo</button></div>
-        <section class="card card-flush">${recs.length ? `<div class="lista">${recs.map(fila).join('')}</div>` : vacioHTML('repeat', 'Agrega pagos que se repiten: renta, suscripciones, nómina.')}</section>
+        <section class="card card-flush"><div class="lista">${recs.map(fila).join('')}</div></section>
         ${sugerenciasHTML()}`;
 }
 

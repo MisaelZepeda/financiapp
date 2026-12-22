@@ -4,12 +4,12 @@ import { auth, userRef } from './firebase-init.js';
 import { store, sel, setDatos, setUi, suscribir } from './core/store.js';
 import * as db from './core/db.js';
 import * as A from './core/actions.js';
-import { definirRuta, iniciarRouter, alNavegar, rutaActual, navegar } from './core/router.js';
+import { direccion, definirRuta, iniciarRouter, alNavegar, rutaActual, navegar } from './core/router.js';
 import { iniciarEventos, on } from './core/eventos.js';
 import { abrirHoja, cerrarHoja, toast, confirmar } from './components/capas.js';
 import { abrirRegistro } from './components/registro.js';
 import { abrirFormCuenta, abrirFormMeta, abrirMovimientoMeta, abrirFormRecurrente, abrirFormCategoria } from './components/formularios.js';
-import { avatarHTML, vacioHTML } from './components/piezas.js';
+import { avatarHTML, vacioTlacoHTML } from './components/piezas.js';
 import { icon } from './lib/icons.js';
 import { escapeHtml } from './lib/format.js';
 import { aplicarApariencia, leerApariencia, temaEfectivo, temaElegido, alternarTemaSesion } from './lib/apariencia.js';
@@ -111,6 +111,7 @@ function pintarTop(vista, params) {
         <button class="avatar-btn" data-action="abrirMenu" aria-label="Menú">${avatarHTML(sel.perfil())}</button>`;
 }
 
+let rutaPintada = '';
 function pintarVista(nuevaVista = false) {
     if (!store.cargado) return;
     const r = rutaActual();
@@ -121,8 +122,9 @@ function pintarVista(nuevaVista = false) {
     pintarNav();
     pintarTop(r.vista, r.params);
     el.innerHTML = r.vista.render(r.params);
-    if (nuevaVista) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; window.scrollTo(0, 0); }
+    if (nuevaVista) { el.dataset.mov = direccion(rutaPintada, r.path); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; window.scrollTo(0, 0); }
     else window.scrollTo(0, scroll);
+    rutaPintada = r.path;
     r.vista.montar?.(el, r.params);
 }
 
@@ -270,7 +272,7 @@ on('togglePrivacidad', () => {
 // Panel de avisos
 function avisosHTML() {
     const avisos = sel.avisos();
-    if (!avisos.length) return vacioHTML('bell', 'No tienes avisos pendientes.');
+    if (!avisos.length) return vacioTlacoHTML('contento', 'Todo en orden', 'No tienes avisos pendientes.');
     return `${avisos.length > 1 ? `<div style="text-align:right; margin:-8px 0 4px;"><button class="link" data-action="descartarTodos">Borrar todos</button></div>` : ''}
         ${avisos.map(a => `<div class="aviso">
             <div class="aviso-ico tono-${a.tono}">${icon(a.icono)}</div>
@@ -333,7 +335,7 @@ on('ajRecopiar', async () => {
 // Atajo de teclado: "n" abre un movimiento nuevo (fuera de campos de texto).
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'n' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('.capa')) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('.capa:not(.saliendo)')) return;
     if (!document.getElementById('app').hidden) { e.preventDefault(); abrirRegistro(); }
 });
 

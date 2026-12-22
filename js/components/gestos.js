@@ -101,7 +101,7 @@ function indicador() {
 }
 
 document.addEventListener('touchstart', (e) => {
-    if (rutaActual().patron !== '/inicio' || window.scrollY > 0 || document.querySelector('.capa, .historias') || e.target.closest('.swipe')) return;
+    if (rutaActual().patron !== '/inicio' || window.scrollY > 0 || document.querySelector('.capa:not(.saliendo), .historias') || e.target.closest('.swipe')) return;
     jalon = { y0: e.touches[0].clientY, dy: 0 };
 }, { passive: true });
 

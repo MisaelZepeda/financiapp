@@ -5,9 +5,16 @@ import { money, moneyPartes, escapeHtml, TIPO_CUENTA, etiquetaDia } from '../lib
 import { institucionDe, colorDeCuenta, logoDeInstitucion } from '../domain/instituciones.js';
 import { sel } from '../core/store.js';
 import { accionesSwipeHTML } from './gestos.js';
+import { tlacoSVG } from './tlaco.js';
 
 export function vacioHTML(ico, texto, extra = '') {
     return `<div class="vacio">${icon(ico)}<div>${escapeHtml(texto)}</div>${extra}</div>`;
+}
+
+// Pantalla completa sin datos: Tlaco explica para qué sirve y ofrece cómo empezar.
+// Para huecos chicos dentro de una tarjeta se usa vacioHTML.
+export function vacioTlacoHTML(estado, titulo, texto, extra = '') {
+    return `<div class="vacio vacio-tlaco">${tlacoSVG(estado, { tamano: 104 })}<h2>${escapeHtml(titulo)}</h2><p>${escapeHtml(texto)}</p>${extra}</div>`;
 }
 
 // Ícono de una cuenta: tu logo (enlace), el de su institución o su inicial con su color.
