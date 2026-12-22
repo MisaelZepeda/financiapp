@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { fechaPagoDe, mesesPagoDe, abonadoDesde, estadoPago, errorFechasTarjeta } from '../js/domain/tarjetas.js';
+import { fechaPagoDe, fechaPagoNominal, mesesPagoDe, abonadoDesde, estadoPago, errorFechasTarjeta } from '../js/domain/tarjetas.js';
 import { plazosPorMigrar } from '../js/domain/plazos.js';
 import { eventosMes } from '../js/domain/calendario.js';
 import { proyectarFinDeMes } from '../js/domain/proyeccion.js';
@@ -21,12 +21,12 @@ test('PlataCard: el estado del 7 de diciembre vence el 7 de enero', () => {
 });
 
 test('fecha límite de RappiCard, MercadoPago y NU Crédito', () => {
-    assert.equal(fechaPagoDe({ diaCorte: 30, diaPago: 19, mesesPago: 1 }, '2026-11-30'), '2026-12-19');
+    assert.equal(fechaPagoDe({ diaCorte: 30, diaPago: 19, mesesPago: 1 }, '2026-11-30'), '2026-12-18');   // el 19 es sábado
     assert.equal(fechaPagoDe(mp, '2026-12-13'), '2026-12-23');
     assert.equal(fechaPagoDe({ diaCorte: 18, diaPago: 28, mesesPago: 0 }, '2026-12-18'), '2026-12-28');
     // Dos meses de plazo, y un día que no existe en el mes se recorta al último.
     assert.equal(fechaPagoDe({ diaCorte: 7, diaPago: 5, mesesPago: 2 }, '2026-12-07'), '2027-02-05');
-    assert.equal(fechaPagoDe({ diaCorte: 30, diaPago: 31, mesesPago: 1 }, '2027-01-30'), '2027-02-28');
+    assert.equal(fechaPagoDe({ diaCorte: 30, diaPago: 31, mesesPago: 1 }, '2027-01-30'), '2027-02-26');   // el 28 es domingo
 });
 
 test('un pago el mismo día del corte cuenta para ese estado', () => {
@@ -45,7 +45,7 @@ test('un mes de plazo: el 7 de enero vence un estado y corta otro', () => {
     // Ese pago salda diciembre y no se descuenta también de enero.
     const pagado = [...txs, pago('plata', 1000, '2027-01-07')];
     const luego = estadoPago(plata, pagado, enero7);
-    assert.deepEqual([luego.corte, luego.fechaPago, luego.abonado, luego.pendiente], ['2027-01-07', '2027-02-07', 0, 400]);
+    assert.deepEqual([luego.corte, luego.fechaPago, luego.abonado, luego.pendiente], ['2027-01-07', '2027-02-05', 0, 400]);
     // Si paga los dos juntos, lo que sobra de diciembre va a enero.
     assert.equal(estadoPago(plata, [...txs, pago('plata', 1400, '2027-01-07')], enero7).pagada, true);
     // Con diciembre ya saldado, un pago el día del corte es de enero.
@@ -60,10 +60,10 @@ test('dos meses de plazo: calendario y proyección ven el estado de dos meses an
     const deb = { id: 'deb', tipo: 'debito', saldoInicial: 0 };
     const txs = [gasto('dos', 500, '2026-12-01')];
     const feb = eventosMes('2027-02', { cuentas: [c], transacciones: txs }, dia(2027, 2, 10)).filter(e => e.tipo === 'pago' && e.monto > 0);
-    assert.deepEqual(feb.map(e => [e.fecha, e.monto]), [['2027-02-20', 500]]);
+    assert.deepEqual(feb.map(e => [e.fecha, e.monto]), [['2027-02-19', 500]]);
     const p = proyectarFinDeMes({ cuentas: [deb, c], saldos: { deb: 2000 }, transacciones: txs }, dia(2027, 2, 10));
     assert.equal(p.detalle.tarjetas, 500);
-    assert.equal(estadoPago(c, txs, dia(2027, 2, 10)).fechaPago, '2027-02-20');
+    assert.equal(estadoPago(c, txs, dia(2027, 2, 10)).fechaPago, '2027-02-19');
 });
 
 test('migración: cada tarjeta conserva sus fechas; PlataCard queda 7, 7 y 1 mes', () => {
@@ -108,4 +108,23 @@ test('API: lee y corrige mesesPago; sin mandarlo se comporta como antes', () => 
     assert.equal(patch('mp', { digitos: '0582' }).cuenta.mesesPago, 0);
     assert.match(patch('plata', { mesesPago: 3 }).error, /plazo/);
     assert.equal(validarCuenta({ nombre: 'Nueva', tipo: 'credito', diaCorte: 30, diaPago: 19 }, v4).cuenta.mesesPago, 1);
+});
+
+test('fecha límite en fin de semana: se adelanta al viernes anterior', () => {
+    assert.equal(fechaPagoDe(plata, '2027-01-07'), '2027-02-05');              // domingo 7 → viernes 5
+    assert.equal(fechaPagoNominal(plata, '2027-01-07'), '2027-02-07');
+    assert.equal(fechaPagoDe(mp, '2027-01-13'), '2027-01-22');                 // sábado 23 → viernes 22
+    assert.equal(fechaPagoDe(mp, '2026-12-13'), '2026-12-23');                 // miércoles: igual
+    assert.equal(fechaPagoDe({ diaCorte: 14, diaPago: 25, mesesPago: 0 }, '2026-12-14'), '2026-12-25');   // viernes: igual
+    // Si el viernes no es posterior al corte, no se mueve.
+    assert.equal(fechaPagoDe({ diaCorte: 18, diaPago: 20, mesesPago: 0 }, '2026-12-18'), '2026-12-20');
+    // Cruza de mes: el domingo 1 de agosto de 2027 se paga (y sale en el calendario) el viernes 30 de julio.
+    const c = { id: 'x', nombre: 'X', tipo: 'credito', diaCorte: 12, diaPago: 1, mesesPago: 1 };
+    const txs = [gasto('x', 300, '2027-07-05')];
+    const pagos = (mes) => eventosMes(mes, { cuentas: [c], transacciones: txs }, dia(2027, 7, 20)).filter(e => e.tipo === 'pago' && e.monto > 0).map(e => e.fecha);
+    assert.deepEqual([pagos('2027-07'), pagos('2027-08')], [['2027-07-30'], []]);
+    // El viernes ya es el último día; el sábado sale vencida.
+    const compra = [gasto('mp', 100, '2027-01-05')];
+    assert.equal(estadoPago(mp, compra, dia(2027, 1, 22)).dias, 0);
+    assert.equal(estadoPago(mp, compra, dia(2027, 1, 23)).dias, -1);
 });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v65'; // v65: Tarjetas: día de corte, día de pago y meses de plazo; pantalla de Novedades
+const CACHE_NAME = 'morralla-cache-v66'; // v66: fecha límite en fin de semana se adelanta al viernes
 
 const urlsToCache = [
     './',

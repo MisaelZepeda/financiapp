@@ -8,7 +8,7 @@
 // pagarán en el siguiente ciclo. Con un mes o más de plazo puede haber dos
 // estados abiertos a la vez: el que vence y el que acaba de cortar.
 
-import { hoyISO, mesKey, fechaEnMes, sumarMeses, diasEntre } from './fechas.js';
+import { hoyISO, mesKey, fechaEnMes, sumarMeses, sumarDias, diasEntre, aFecha } from './fechas.js';
 
 const dia = (c) => c.diaCorte || 1;
 
@@ -38,9 +38,19 @@ export function mesesPagoDe(cuenta) {
     return Math.max(m, porDefecto);   // nunca vence antes de cortar
 }
 
-// Fecha límite de pago del estado que cierra en `corte`.
-export function fechaPagoDe(cuenta, corte) {
+// Fecha límite según el día de pago configurado, sin ajustar por fin de semana.
+export function fechaPagoNominal(cuenta, corte) {
     return fechaEnMes(sumarMeses(mesKey(corte), mesesPagoDe(cuenta)), cuenta.diaPago || dia(cuenta));
+}
+
+// Fecha límite de pago del estado que cierra en `corte`. Si cae en sábado o
+// domingo se adelanta al viernes anterior (salvo que ese viernes no sea posterior al corte).
+export function fechaPagoDe(cuenta, corte) {
+    const fecha = fechaPagoNominal(cuenta, corte);
+    const semana = aFecha(fecha).getDay();   // 0 = domingo, 6 = sábado
+    if (semana !== 0 && semana !== 6) return fecha;
+    const viernes = sumarDias(fecha, semana === 6 ? -1 : -2);
+    return viernes > corte ? viernes : fecha;
 }
 
 // Revisa corte, pago y plazo juntos. → texto del error, o null si están bien.

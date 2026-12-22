@@ -10,7 +10,7 @@ import { ICONOS_CATEGORIA, COLORES_CATEGORIA } from '../domain/categorias.js';
 import { colorCategoria, logoImgHTML } from './piezas.js';
 import { INSTITUCIONES, COLORES_CUENTA, GRUPOS_INSTITUCION, institucionDe, institucionPorId, logoDeInstitucion, buscarInstituciones } from '../domain/instituciones.js';
 import { FRECUENCIAS } from '../domain/recurrentes.js';
-import { ultimoCorte, fechaPagoDe, mesesPagoDe, plazoPorDefecto, errorFechasTarjeta } from '../domain/tarjetas.js';
+import { ultimoCorte, fechaPagoDe, fechaPagoNominal, mesesPagoDe, plazoPorDefecto, errorFechasTarjeta } from '../domain/tarjetas.js';
 import { navegar } from '../core/router.js';
 import { confeti, monedaAlcancia } from './efectos.js';
 
@@ -147,7 +147,8 @@ function pintarEjemploPlazo() {
     if (error) { el.textContent = error; return; }
     if (!f.diaPago) { el.textContent = 'Con el corte y el pago se calcula tu próxima fecha límite.'; return; }
     const corte = ultimoCorte(f);
-    el.textContent = `Lo que cortó el ${fechaLarga(corte)} se paga a más tardar el ${fechaLarga(fechaPagoDe(f, corte))}.`;
+    const limite = fechaPagoDe(f, corte), nominal = fechaPagoNominal(f, corte);
+    el.textContent = `Lo que cortó el ${fechaLarga(corte)} se paga a más tardar el ${fechaLarga(limite)}${limite !== nominal ? ` (el ${fechaLarga(nominal)} es fin de semana: se adelanta al viernes)` : ''}.`;
 }
 
 on('fcFechas', () => {
