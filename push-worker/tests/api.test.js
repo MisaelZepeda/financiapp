@@ -25,7 +25,7 @@ test('GET: movimientos, cuentas, presupuestos y te-deben', () => {
     assert.equal(m.total, 2);
     assert.deepEqual(m.movimientos[0], {
         id: 't1', fecha: '2026-11-03', tipo: 'gasto', subtipo: null, monto: 800, cuenta: { id: 'nomina', nombre: 'Nómina' }, cuentaDestino: null,
-        categoria: { id: 'comida', nombre: 'Comida' }, partes: null, descripcion: 'Súper', etiquetas: ['casa'], msi: null, paraQuien: null, abonoDe: null,
+        categoria: { id: 'comida', nombre: 'Comida' }, partes: null, descripcion: 'Súper', etiquetas: ['casa'], msi: null, paraQuien: null, abonoDe: null, abonoPersona: null,
         creadoEn: new Date(1).toISOString(),
     });
     const c = respCuentas(v4(), HOY).cuentas;
@@ -83,7 +83,7 @@ test('Worker: llave, lectura y escrituras contra Firebase simulado', async () =>
         if (op.method === 'POST') { const nuevo = 'nuevo1'; db[nodo][nuevo] = JSON.parse(op.body); return Response.json({ name: nuevo }); }
         if (op.method === 'PUT') { db[nodo][id] = JSON.parse(op.body); return Response.json(db[nodo][id]); }
         if (op.method === 'DELETE') { delete db[nodo][id]; return Response.json(null); }
-        return Response.json(id ? db[nodo][id] ?? null : db[nodo]);
+        return Response.json((id ? db[nodo]?.[id] : db[nodo]) ?? null);   // como Firebase: null si no existe
     };
     const pedir = (metodo, ruta, cuerpo, auth = llave) => worker.fetch(new Request('https://w' + ruta, { method: metodo, headers: { Authorization: `Bearer ${auth}`, 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined }), env);
 
