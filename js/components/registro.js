@@ -42,7 +42,6 @@ export function abrirRegistro(opts = {}) {
         etiquetas: [...(tx?.etiquetas || [])], favorito: false,
         desdeAtajo: !!opts.desdeAtajo,
         paraOtro: !!(tx?.paraTercero || opts.paraOtro), tercero: tx?.paraTercero || '',   // compra para alguien más (Te deben)
-        verTodasCats: false,
         cuentaManual: !!(tx || opts.cuentaId),
         masOpciones: !!(opts.masOpciones || (tx && (tx.msi > 1 || tx.etiquetas?.length || tx.paraTercero || tx.subtipo === 'cashback' || tx.subtipo === 'rendimiento'))),
     };
@@ -186,23 +185,19 @@ const repintarSeccion = (id, html) => { const el = hojaAbierta()?.querySelector(
 function chipsCuentas(accion, seleccionada, filtro = () => true) {
     const cuentas = sel.cuentas().filter(filtro);
     if (!cuentas.length) return '<p class="hint">Primero agrega una cuenta en Cuentas.</p>';
-    return `<div class="chips">${cuentas.map(c => `<button type="button" class="chip ${c.id === seleccionada ? 'activo' : ''}" data-action="${accion}" data-id="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}</button>`).join('')}</div>`;
+    return `<div class="chips reg-fila" data-fila="${accion}">${cuentas.map(c => `<button type="button" class="chip ${c.id === seleccionada ? 'activo' : ''}" data-action="${accion}" data-id="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}</button>`).join('')}</div>`;
 }
 
-// Lo esencial a la vista (monto, descripción, categoría); cuenta, fecha y lo
-// demás en "Más opciones", con un renglón que resume lo elegido.
-const CATS_VISIBLES = 7;
+// A la vista: monto, descripción, categoría y cuenta. Fecha y lo demás van en "Más
+// opciones", con un renglón que resume lo elegido. En celular, las categorías (dos
+// renglones) y las cuentas (uno) se deslizan de lado para que todo quepa con el teclado.
 
 function categoriasHTML() {
     const todas = categoriasOrdenadas();
-    let visibles = r.verTodasCats ? todas : todas.slice(0, CATS_VISIBLES);
-    // La elegida siempre se ve, aunque sea de las menos usadas.
-    if (r.categoriaId && !visibles.some(c => c.id === r.categoriaId)) visibles = [...visibles.slice(0, CATS_VISIBLES - 1), sel.categoria(r.categoriaId)];
-    const ocultas = todas.length - visibles.length;
+    if (r.categoriaId && !todas.some(c => c.id === r.categoriaId)) todas.unshift(sel.categoria(r.categoriaId));
     return `<span class="label">Categoría${r.catSugerida && r.categoriaId ? ' <span class="badge badge-accent">sugerida</span>' : ''}</span>
-        <div class="chips">${visibles.map(c =>
-            `<button type="button" class="chip ${c.id === r.categoriaId ? 'activo' : ''}" data-action="regCat" data-id="${escapeHtml(c.id)}">${icon(c.icono || 'tag')}${escapeHtml(c.nombre)}</button>`).join('')}
-            ${ocultas > 0 ? `<button type="button" class="chip chip-outline" data-action="regVerCats">+${ocultas} más</button>` : ''}</div>
+        <div class="chips reg-fila reg-dos" data-fila="cats">${todas.map(c =>
+            `<button type="button" class="chip ${c.id === r.categoriaId ? 'activo' : ''}" data-action="regCat" data-id="${escapeHtml(c.id)}">${icon(c.icono || 'tag')}${escapeHtml(c.nombre)}</button>`).join('')}</div>
         ${r.dividir ? `<button type="button" class="link" data-action="regDividir" style="margin-top:8px;">${icon('x')}No dividir</button><div id="reg-partes">${partesHTML()}</div>` : ''}`;
 }
 
@@ -220,7 +215,7 @@ function rapidosHTML() {
         vistas.add(k); recientes.push(t);
     }
     if (!favs.length && !recientes.length) return '';
-    return `<div class="chips chips-scroll favs" style="margin:0 -18px 12px; padding:0 18px;">
+    return `<div class="chips reg-fila favs" data-fila="rapidos">
         ${favs.map(f => `<button type="button" class="chip chip-outline" data-action="regFavorito" data-id="${escapeHtml(f.id)}">${icon('star')}${escapeHtml(f.desc || sel.categoria(f.categoriaId)?.nombre || 'Favorito')}${f.monto ? ` <span class="muted num">${money(f.monto)}</span>` : ''}</button>`).join('')}
         ${recientes.map(t => `<button type="button" class="chip chip-outline chip-reciente" data-action="regSug" data-id="${escapeHtml(t.id)}">${escapeHtml(t.desc)}</button>`).join('')}
     </div>`;
@@ -229,9 +224,8 @@ function rapidosHTML() {
 function opcionesResumen() {
     const hoy = hoyISO(), ayer = sumarDias(hoy, -1);
     const partes = [];
-    if (r.tipo !== 'transferencia') partes.push(sel.cuenta(r.cuentaId)?.nombre || 'Elige cuenta');
     partes.push(r.fecha === hoy ? 'Hoy' : r.fecha === ayer ? 'Ayer' : fechaCorta(r.fecha));
-    if (r.msi) partes.push(`${r.msi} MSI`);
+    if (r.tipo === 'gasto' && sel.cuenta(r.cuentaId)?.tipo === 'credito') partes.push(r.msi ? `${r.msi} MSI` : 'De contado');
     if (r.subtipo && r.tipo === 'ingreso') partes.push(r.subtipo === 'cashback' ? 'Cashback' : 'Rendimiento');
     if (r.paraOtro) partes.push(r.tercero ? `Para ${r.tercero}` : 'Para alguien más');
     if (r.etiquetas.length) partes.push(r.etiquetas.map(e => '#' + e).join(' '));
@@ -246,16 +240,15 @@ function cuerpoHTML() {
     const fechaOtra = r.fecha !== hoy && r.fecha !== ayer;
 
     // Esencial: en transferencias, desde y hacia.
-    let esencial = '';
-    if (r.tipo === 'gasto') esencial = `<div class="field" id="reg-cats">${categoriasHTML()}</div>`;
-    else if (r.tipo === 'transferencia') {
+    const campoCuenta = `<div class="field" id="reg-cuenta"><span class="label">Cuenta</span>${chipsCuentas('regCuenta', r.cuentaId)}</div>`;
+    let esencial = r.tipo === 'gasto' ? `<div class="field" id="reg-cats">${categoriasHTML()}</div>${campoCuenta}` : campoCuenta;
+    if (r.tipo === 'transferencia') {
         esencial = `<div class="field"><span class="label">Desde</span>${chipsCuentas('regCuenta', r.cuentaId)}</div>
             <div class="field"><span class="label">Hacia</span>${chipsCuentas('regDestino', r.cuentaDestinoId, c => c.id !== r.cuentaId)}</div>`;
         if (sel.cuenta(r.cuentaDestinoId)?.tipo === 'credito') esencial += `<p class="hint" style="margin:-6px 0 12px;">Se registrará como pago de tarjeta.</p>`;
     }
 
     let opciones = '';
-    if (r.tipo !== 'transferencia') opciones += `<div class="field"><span class="label">Cuenta</span>${chipsCuentas('regCuenta', r.cuentaId)}</div>`;
     opciones += `<div class="field">
             <span class="label">Fecha</span>
             <div class="chips">
@@ -280,14 +273,14 @@ function cuerpoHTML() {
     if (!r.id) opciones += `<label class="check-fav"><input type="checkbox" data-change="regFavCheck" ${r.favorito ? 'checked' : ''}> Guardar también como favorito</label>`;
 
     return `
-        <div class="seg" style="margin-bottom:10px;">
+        <div class="seg reg-tipo">
             ${['gasto', 'ingreso', 'transferencia'].map(t => `<button type="button" class="${r.tipo === t ? 'activo' : ''}" data-action="regTipo" data-t="${t}" ${r.id ? 'disabled' : ''}>${TITULOS[t]}</button>`).join('')}
         </div>
         ${rapidosHTML()}
         <div class="monto-display">${montoHTML()}</div>
         <input id="reg-monto" class="monto-input-desktop" inputmode="decimal" autocomplete="off" placeholder="$0.00" value="${escapeHtml(r.montoTxt)}" data-input="regMontoInput" aria-label="Monto (acepta + − ×)">
         <p class="calc-preview num">${tieneOperacion(r.montoTxt) ? `= ${money(evaluar(r.montoTxt) || 0)}` : ''}</p>
-        <div class="teclado" style="margin-bottom:16px;">
+        <div class="teclado">
             ${['1', '2', '3', 'del', '4', '5', '6', '×', '7', '8', '9', '−', '.', '0', '=', '+'].map(k => k === 'del'
                 ? `<button type="button" class="tecla-op" data-action="regTecla" data-k="del" aria-label="Borrar último dígito">${icon('backspace')}</button>`
                 : `<button type="button" class="${['+', '−', '×', '='].includes(k) ? 'tecla-op' : ''}" data-action="regTecla" data-k="${k}" aria-label="${{ '+': 'Sumar', '−': 'Restar', '×': 'Multiplicar', '=': 'Resultado' }[k] || k}">${k}</button>`).join('')}
@@ -308,8 +301,29 @@ function cuerpoHTML() {
         </div>`;
 }
 
-on('regOpciones', () => { r.masOpciones = !r.masOpciones; pintar(); });
-on('regVerCats', () => { r.verTodasCats = true; repintarSeccion('reg-cats', categoriasHTML()); });
+on('regOpciones', () => {
+    r.masOpciones = !r.masOpciones; pintar();
+    if (r.masOpciones) hojaAbierta()?.querySelector('.reg-opciones')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
+
+// Al repintar, cada renglón conserva su posición; la opción elegida siempre queda a la vista.
+const posiciones = (cont) => Object.fromEntries([...cont.querySelectorAll('.reg-fila')].map(f => [f.dataset.fila, f.scrollLeft]));
+const marcarOrillas = (f) => {
+    f.classList.toggle('mas-izq', f.scrollLeft > 4);
+    f.classList.toggle('mas-der', f.scrollLeft + f.clientWidth < f.scrollWidth - 4);
+};
+function acomodarFilas(cont, antes = {}) {
+    cont.querySelectorAll('.reg-fila').forEach(f => {
+        f.scrollLeft = antes[f.dataset.fila] || 0;
+        const a = f.querySelector('.chip.activo');
+        f.onscroll = () => marcarOrillas(f);
+        if (!a) { marcarOrillas(f); return; }
+        const x = a.getBoundingClientRect(), y = f.getBoundingClientRect();
+        if (x.left < y.left + 12) f.scrollLeft -= y.left + 40 - x.left;
+        else if (x.right > y.right - 12) f.scrollLeft += x.right - y.right + 40;
+        marcarOrillas(f);
+    });
+}
 
 function sugsHTML(sugs) {
     return sugs.map(t => {
@@ -321,9 +335,11 @@ function sugsHTML(sugs) {
 function pintar() {
     const cont = hojaAbierta()?.querySelector('#reg');
     if (!cont || !r) return;
-    const scroll = cont.closest('.hoja').scrollTop;
+    const scroll = cont.closest('.hoja').scrollTop, filas = posiciones(cont);
+    cont.closest('.hoja').classList.add('hoja-reg');
     cont.innerHTML = cuerpoHTML();
     cont.closest('.hoja').scrollTop = scroll;
+    acomodarFilas(cont, filas);
 }
 
 // ---------- Guardar ----------
@@ -441,7 +457,10 @@ on('regDesc', (el) => {
     if (aplicarSugerencia() || r.catSugerida) {
         // La cuenta sigue a la categoría sugerida mientras no elijas otra.
         if (!r.id && !r.cuentaManual && r.categoriaId) r.cuentaId = cuentaSugerida('gasto', r.categoriaId) || r.cuentaId;
+        const cont = hojaAbierta().querySelector('#reg'), filas = posiciones(cont);
         repintarSeccion('reg-cats', categoriasHTML());
+        repintarSeccion('reg-cuenta', `<span class="label">Cuenta</span>${chipsCuentas('regCuenta', r.cuentaId)}`);
+        acomodarFilas(cont, filas);
         const txt = hojaAbierta()?.querySelector('.reg-opciones-txt');
         if (txt) txt.innerHTML = opcionesResumen();
     }

@@ -366,3 +366,44 @@ input.etiqueta-input { width: 130px; height: 30px; padding: 0 11px; border-radiu
 .novedades b { color: var(--text); }
 .nov-ejemplo { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--r-lg); background: var(--surface-2); font-size: 14px; }
 #fc-plazo-ej.neg { color: var(--neg); }
+
+/* ---------- Registro compacto: todo a la vista en el celular ---------- */
+.reg-tipo { margin-bottom: 10px; }
+.favs { margin-bottom: 10px; }
+.teclado { margin-bottom: 12px; }
+.hoja-reg .hoja-head { margin-bottom: 8px; }
+.hoja-reg .field { margin-bottom: 12px; }
+.hoja-reg .label { margin-bottom: 4px; }
+.hoja-reg .reg-opciones { margin: 0; padding: 11px 14px; }
+.hoja-reg .reg-mas { padding-top: 14px; }
+/* Guardar siempre visible, aunque abras más opciones. */
+.hoja.hoja-reg { padding-bottom: 0; }
+.hoja-reg .hoja-foot { position: sticky; bottom: 0; z-index: 2; margin: 0 -18px; padding: 14px 18px 20px; }
+.hoja-reg .hoja-foot::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background-color: var(--pie-hoja, var(--surface)); background-image: var(--papel, none);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px); mask-image: linear-gradient(to bottom, transparent, #000 14px);
+}
+@media (hover: none), (pointer: coarse) {
+    /* El relleno vertical deja lugar a las sombras de las fichas. */
+    .reg-fila { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: -4px -18px -8px; padding: 4px 18px 8px; }
+    .reg-fila::-webkit-scrollbar { display: none; }
+    .reg-fila.favs { margin-bottom: 0; }
+    /* La orilla se desvanece cuando hay más por ver de ese lado. */
+    .reg-fila { --izq: #000; --der: #000; -webkit-mask-image: linear-gradient(to right, var(--izq), #000 36px, #000 calc(100% - 36px), var(--der)); mask-image: linear-gradient(to right, var(--izq), #000 36px, #000 calc(100% - 36px), var(--der)); }
+    .reg-fila.mas-izq { --izq: transparent; }
+    .reg-fila.mas-der { --der: transparent; }
+    .reg-dos { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; }
+    .reg-dos .chip { justify-content: center; }
+    .hoja-reg .monto-display { padding: 2px 0 8px; }
+    .hoja-reg .monto-display .num { font-size: 40px; min-height: 44px; }
+    .hoja-reg .teclado button { height: 44px; }
+}
+/* iPhone de menos alto: teclas y monto un poco más bajos. */
+@media (hover: none) and (max-height: 860px), (pointer: coarse) and (max-height: 860px) {
+    .hoja-reg .teclado { gap: 5px; margin-bottom: 10px; }
+    .hoja-reg .teclado button { height: 38px; }
+    .hoja-reg .monto-display { padding: 0 0 4px; }
+    .hoja-reg .monto-display .num { font-size: 34px; min-height: 38px; }
+    .hoja-reg .field { margin-bottom: 9px; }
+    .reg-tipo { margin-bottom: 6px; }
+}

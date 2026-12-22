@@ -145,3 +145,6 @@ body { background-color: var(--bg); background-image: var(--papel); }
 .card, .pendiente, .modal, .hoja, .mas-item, .mas-perfil { background-image: var(--papel); }
 .hero { background-image: var(--papel), var(--degradado); }
 .hero { background-color: var(--accent); }
+
+/* Fondo del pie fijo del registro. */
+.hoja-reg { --pie-hoja: var(--bg); }

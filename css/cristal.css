@@ -124,3 +124,6 @@ input, select, textarea { background: var(--surface-2); }
     .card, .pendiente, .modal, .hoja, .top .icon-btn { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
     body::before { display: none; }
 }
+
+/* Fondo del pie fijo del registro. */
+.hoja-reg { --pie-hoja: color-mix(in srgb, var(--surface) 88%, transparent); }
