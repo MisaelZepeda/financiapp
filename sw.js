@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v68'; // v68: Tarjetas: conciliar con el banco
+const CACHE_NAME = 'morralla-cache-v69'; // v69: ¿Con cuál pago? y simulador de meses sin intereses
 
 const urlsToCache = [
     './',
@@ -45,6 +45,7 @@ const urlsToCache = [
     './js/domain/calculadora.js',
     './js/domain/calendario.js',
     './js/domain/categorias.js',
+    './js/domain/compra.js',
     './js/domain/conciliar.js',
     './js/domain/consejos.js',
     './js/domain/fechas.js',
@@ -75,6 +76,7 @@ const urlsToCache = [
     './js/views/ajustes.js',
     './js/views/analisis.js',
     './js/views/calendario.js',
+    './js/views/comprar.js',
     './js/views/conciliar.js',
     './js/views/cuenta.js',
     './js/views/cuentas.js',

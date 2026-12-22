@@ -34,6 +34,7 @@ import * as planear from './views/planear.js';
 import * as cuentas from './views/cuentas.js';
 import * as cuenta from './views/cuenta.js';
 import * as conciliar from './views/conciliar.js';
+import * as comprar from './views/comprar.js';
 import * as ajustes from './views/ajustes.js';
 import * as mas from './views/mas.js';
 import * as teDeben from './views/te-deben.js';
@@ -49,6 +50,7 @@ definirRuta('/cuenta/:id/conciliar', conciliar);
 definirRuta('/ajustes', ajustes);
 definirRuta('/mas', mas);
 definirRuta('/te-deben', teDeben);
+definirRuta('/comprar', comprar);
 definirRuta('/nuevo', {}); // Siri y Atajos: abre el registro prellenado
 
 // Barra de abajo: lo de todos los días. Lo demás vive en "Más".
@@ -56,7 +58,7 @@ const NAV = [
     ['#/inicio', 'home', 'Inicio', ['/inicio']],
     ['#/movimientos', 'list', 'Movimientos', ['/movimientos']],
     ['#/cuentas', 'landmark', 'Cuentas', ['/cuentas', '/cuenta/']],
-    ['#/mas', 'more-horizontal', 'Más', ['/mas', '/analisis', '/planear', '/ajustes', '/te-deben']],
+    ['#/mas', 'more-horizontal', 'Más', ['/mas', '/analisis', '/planear', '/ajustes', '/te-deben', '/comprar']],
 ];
 
 // Barra lateral (computadora): todo a la vista.
@@ -66,6 +68,7 @@ const LATERAL = [
     ['#/cuentas', 'landmark', 'Cuentas', ['/cuentas', '/cuenta/']],
     ['#/analisis', 'bar-chart', 'Análisis', ['/analisis']],
     ['#/te-deben', 'share', 'Te deben', ['/te-deben']],
+    ['#/comprar', 'credit-card', '¿Con cuál pago?', ['/comprar']],
     null,
     ['#/planear/presupuestos', 'target', 'Presupuestos', ['/planear/presupuestos', '/planear?', '/planear']],
     ['#/planear/calendario', 'calendar', 'Calendario de pagos', ['/planear/calendario']],

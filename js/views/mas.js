@@ -11,6 +11,7 @@ const GRUPOS = [
     ['Entender tu dinero', [
         ['#/analisis', 'bar-chart', 'Análisis', 'Gráficas, comparativos y en qué se te va'],
         ['#/te-deben', 'share', 'Te deben', 'Compras que hiciste por alguien más'],
+        ['#/comprar', 'credit-card', '¿Con cuál pago?', 'Qué tarjeta te da más días y cómo quedarían tus meses'],
     ]],
     ['Planear', [
         ['#/planear/presupuestos', 'target', 'Presupuestos', 'Cuánto quieres gastar por categoría'],

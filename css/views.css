@@ -562,3 +562,32 @@ input.ap-monto { height: 56px; font-size: 24px; font-weight: 600; }
 .con-resto { margin: 12px 0 0; font-size: 14px; }
 .con-resto.bien { color: var(--pos); font-weight: 600; }
 .con-lista { margin-top: 14px; }
+
+/* ---------- ¿Con cuál pago? ---------- */
+.cp-acceso { margin-top: 12px; }
+.cp-seccion { margin-top: 14px; }
+.cp-lista { display: grid; gap: 8px; }
+.cp-op { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; border: 2px solid transparent; background: var(--surface-2); color: var(--text); text-align: left; }
+.cp-op.activa { border-color: var(--accent); }
+.cp-txt { flex: 1; min-width: 0; }
+.cp-txt b { display: block; font-size: 15px; font-weight: 600; }
+.cp-txt small { display: block; font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.cp-txt .cp-nota { margin-top: 3px; color: var(--warn); }
+.cp-dias { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.cp-dias b { font-size: 20px; }
+.cp-dias small { font-size: 12.5px; color: var(--text-2); }
+.cp-dias .badge { margin-top: 5px; }
+.cp-resumen { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+.cp-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 6px; font-size: 12.5px; color: var(--text-2); }
+.cp-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.cp-leyenda i { width: 10px; height: 10px; border-radius: 3px; background: var(--muted); }
+.cp-leyenda i.nuevo { background: var(--accent); }
+.cp-mes { padding: 10px 0; }
+.cp-mes-txt { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; }
+.cp-mes-txt span::first-letter { text-transform: uppercase; }
+.cp-mes small { font-size: 12.5px; color: var(--text-2); }
+.cp-barra { display: flex; gap: 2px; height: 8px; margin: 6px 0 4px; border-radius: 99px; overflow: hidden; background: var(--surface-3); }
+.cp-barra i { background: var(--muted); }
+.cp-barra i.nuevo { background: var(--accent); }
+.cp-resto summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.cp-seccion > .hint { display: block; margin: 8px 0 12px; }

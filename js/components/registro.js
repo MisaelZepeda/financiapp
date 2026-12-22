@@ -17,7 +17,7 @@ import { esIngresoGrande } from '../domain/analisis.js';
 let r = null; // estado del formulario
 
 const TITULOS = { gasto: 'Gasto', ingreso: 'Ingreso', transferencia: 'Transferencia' };
-const MSI = [0, 3, 6, 9, 12, 18];
+const MSI = [0, 3, 6, 9, 12, 18, 24];
 
 // abrirRegistro({ tipo, id (editar), cuentaId, cuentaDestinoId, subtipo,
 //                 monto, desc, categoriaId (prellenado: favoritos y Siri) })
@@ -34,7 +34,7 @@ export function abrirRegistro(opts = {}) {
         cuentaId: tx?.cuentaId || opts.cuentaId || null,
         cuentaDestinoId: tx?.cuentaDestinoId || opts.cuentaDestinoId || null,
         subtipo: tx?.subtipo || opts.subtipo || null,
-        msi: tx?.msi || 0,
+        msi: tx?.msi || opts.msi || 0,
         fecha: tx?.fecha || opts.fecha || hoyISO(),
         alGuardar: opts.alGuardar || null,   // en lugar de guardar directo (p. ej. Por revisar)
         desc: tx?.desc || opts.desc || '',
