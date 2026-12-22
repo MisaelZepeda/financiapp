@@ -13,8 +13,8 @@
     --line: rgba(110, 76, 40, 0.13);
     --line-strong: rgba(110, 76, 40, 0.22);
     --text: #33261b;
-    --text-2: #5a4636;
-    --muted: #8b7562;
+    --text-2: #4d3b2d;
+    --muted: #69533f;
     --chart-grid: rgba(110, 76, 40, 0.12);
     --canto: #e2d4bf;                 /* el borde grueso de la hoja de papel */
     --sombra-hoja: rgba(90, 56, 22, 0.28);
@@ -33,7 +33,7 @@
     --line-strong: rgba(255, 255, 255, 0.14);
     --text: #f1ebe2;
     --text-2: #d6cdbf;
-    --muted: #a49a8c;
+    --muted: #bcb2a3;
     --chart-grid: rgba(255, 255, 255, 0.07);
     --canto: #171923;
     --sombra-hoja: rgba(0, 0, 0, 0.55);
@@ -124,3 +124,6 @@ input:focus, select:focus, textarea:focus { background: var(--surface); box-shad
 .teclado button:active { transform: translateY(3px); box-shadow: none; }
 .teclado .tecla-op { color: var(--accent-ink); }
 .tarjeta-visual { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18), 0 14px 24px -12px var(--sombra-hoja); }
+
+/* El saludo va sobre la onda de color: necesita un tono más firme. */
+.top-title p { color: var(--text-2); }

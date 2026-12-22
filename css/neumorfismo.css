@@ -13,8 +13,8 @@
     --line: rgba(60, 72, 100, 0.10);
     --line-strong: rgba(60, 72, 100, 0.18);
     --text: #262c3a;
-    --text-2: #444c5e;
-    --muted: #7d8699;
+    --text-2: #3b4354;
+    --muted: #525b6e;
     --chart-grid: rgba(60, 72, 100, 0.10);
 
     --sombra-osc: #c3cad6;
@@ -24,7 +24,7 @@
     --neu-xs: 2px 2px 5px var(--sombra-osc), -2px -2px 5px var(--sombra-luz);
     --neu-in: inset 4px 4px 9px var(--sombra-osc), inset -4px -4px 9px var(--sombra-luz);
     --neu-in-sm: inset 2px 2px 5px var(--sombra-osc), inset -2px -2px 5px var(--sombra-luz);
-    --degradado: linear-gradient(135deg, color-mix(in srgb, var(--accent) 72%, #ffffff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000000) 100%);
+    --degradado: linear-gradient(135deg, color-mix(in srgb, var(--accent) 96%, #ffffff) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 88%, #000000) 100%);
     --sombra-acento: 6px 6px 14px color-mix(in srgb, var(--accent) 35%, transparent), -4px -4px 10px var(--sombra-luz);
 }
 :root[data-theme="dark"] {
@@ -36,7 +36,7 @@
     --line-strong: rgba(255, 255, 255, 0.13);
     --text: #e9edf4;
     --text-2: #c9cfda;
-    --muted: #949cad;
+    --muted: #b0b8c8;
     --chart-grid: rgba(255, 255, 255, 0.07);
     --sombra-osc: #1d2026;
     --sombra-luz: #373c46;

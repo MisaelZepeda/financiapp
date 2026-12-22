@@ -20,7 +20,7 @@ export function selectorTema(tema) {
         .map(([v, i, t]) => `<button class="${tema === v ? 'activo' : ''}" data-action="ajTema" data-v="${v}">${icon(i)} ${t}</button>`).join('')}</div>`;
 }
 
-const ACENTOS = [['azul', '#2f62ff', 'Azul'], ['violeta', '#5b3df5', 'Violeta'], ['cielo', '#3b8cf0', 'Cielo'], ['menta', '#2fb89a', 'Menta'], ['cobre', '#e8894a', 'Cobre'], ['laton', '#f2b544', 'Latón']];
+const ACENTOS = [['azul', '#2f62ff', 'Azul'], ['violeta', '#5b3df5', 'Violeta'], ['cielo', '#1f6fd8', 'Cielo'], ['menta', '#2fb89a', 'Menta'], ['cobre', '#e8894a', 'Cobre'], ['laton', '#f2b544', 'Latón']];
 
 export function render() {
     const p = sel.perfil();

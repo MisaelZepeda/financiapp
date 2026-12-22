@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v70'; // v70: Suscripciones detectadas, subidas de precio y buscador global
+const CACHE_NAME = 'morralla-cache-v71'; // v71: Contraste y tamaños de texto en los cuatro estilos
 
 const urlsToCache = [
     './',

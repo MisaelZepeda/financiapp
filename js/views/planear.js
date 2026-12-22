@@ -164,7 +164,7 @@ function recurrentesHTML() {
         const pausado = r.activo === false;
         const cat = r.tipo === 'gasto' ? sel.categoria(r.categoriaId) : null;
         const esPend = pend.includes(r);
-        return `<div class="fila ${pausado ? 'pausado' : ''}">
+        return `<div class="fila fila-fijo ${pausado ? 'pausado' : ''}">
             <div ${cat ? icoCat(r.categoriaId) : `class="fila-ico ${r.tipo === 'ingreso' ? 'tono-pos' : ''}"`}>${icon(cat?.icono || 'coin')}</div>
             <div class="fila-body fila-link" data-action="editarRecurrente" data-id="${escapeHtml(r.id)}">
                 <div class="fila-titulo">${escapeHtml(r.desc)}${pausado ? ' <span class="badge">Pausado</span>' : ''}</div>

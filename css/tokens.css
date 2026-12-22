@@ -21,18 +21,19 @@
     --line-strong: #d5d0e3;
     --text: #1a1530;
     --text-2: #3d3754;
-    --muted: #6b6585;
+    --muted: #5a5473;
     --overlay: rgba(26, 21, 48, 0.42);
 
     --accent: #2f62ff;
-    --accent-ink: #2453e6;
+    --accent-ink: #1f48cc;
     --on-accent: #ffffff;
     --cobre: #d9773a;
 
-    --pos: #13855c;
-    --neg: #d92d3a;
-    --warn: #b45309;
-    --info: #2563eb;
+    --pos: #0b6b48;
+    --neg: #b11c2a;
+    --on-neg: #ffffff;
+    --warn: #8a3d06;
+    --info: #1d4fc4;
 
     --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
     --pos-soft: color-mix(in srgb, var(--pos) 11%, transparent);
@@ -72,15 +73,16 @@
     --line-strong: #3e3759;
     --text: #f3f1fa;
     --text-2: #d9d4ea;
-    --muted: #a59ec0;
+    --muted: #b3acce;
     --overlay: rgba(6, 4, 14, 0.66);
 
-    --accent: #3b6cff;
+    --accent: #3465fb;
     --accent-ink: #8fb0ff;
     --on-accent: #ffffff;
 
     --pos: #5fd3a2;
-    --neg: #ff7a7f;
+    --neg: #ff9498;
+    --on-neg: #2b0508;
     --warn: #ffc857;
     --info: #7cb8ff;
 
@@ -92,21 +94,21 @@
 }
 
 /* Papel recortado va en cobre si no eliges otro acento. */
-:root[data-estilo="papercut"]:not([data-accent]) { --accent: #dd7a3c; --accent-ink: #a8501a; --on-accent: #ffffff; }
+:root[data-estilo="papercut"]:not([data-accent]) { --accent: #e08345; --accent-ink: #8f3f10; --on-accent: #1a1206; }
 :root[data-theme="dark"][data-estilo="papercut"]:not([data-accent]) { --accent: #e8894a; --accent-ink: #f0a06a; }
 /* Cristal y Clásico se diseñaron en violeta: es su acento si no eliges otro. */
 :root[data-estilo="cristal"]:not([data-accent]), :root[data-estilo="clasico"]:not([data-accent]) { --accent: #5b3df5; --accent-ink: #4f30e6; --on-accent: #ffffff; }
 :root[data-theme="dark"][data-estilo="cristal"]:not([data-accent]), :root[data-theme="dark"][data-estilo="clasico"]:not([data-accent]) { --accent: #6a4dff; --accent-ink: #a99aff; }
 
 /* Acentos alternativos (el predeterminado depende del estilo) */
-:root[data-accent="azul"] { --accent: #2f62ff; --accent-ink: #2453e6; --on-accent: #ffffff; }
-:root[data-theme="dark"][data-accent="azul"] { --accent: #3b6cff; --accent-ink: #8fb0ff; }
+:root[data-accent="azul"] { --accent: #2f62ff; --accent-ink: #1f48cc; --on-accent: #ffffff; }
+:root[data-theme="dark"][data-accent="azul"] { --accent: #3465fb; --accent-ink: #8fb0ff; }
 :root[data-accent="violeta"] { --accent: #5b3df5; --accent-ink: #4f30e6; --on-accent: #ffffff; }
 :root[data-theme="dark"][data-accent="violeta"] { --accent: #6a4dff; --accent-ink: #a99aff; }
-:root[data-accent="laton"] { --accent: #f2b544; --accent-ink: #9a5b0b; --on-accent: #1a1206; }
-:root[data-accent="cobre"] { --accent: #e8894a; --accent-ink: #b4501c; --on-accent: #1a1206; }
-:root[data-accent="menta"] { --accent: #2fb89a; --accent-ink: #0f766e; --on-accent: #062a22; }
-:root[data-accent="cielo"] { --accent: #3b8cf0; --accent-ink: #1d4ed8; --on-accent: #ffffff; }
+:root[data-accent="laton"] { --accent: #f2b544; --accent-ink: #7f4806; --on-accent: #1a1206; }
+:root[data-accent="cobre"] { --accent: #e8894a; --accent-ink: #8f3f10; --on-accent: #1a1206; }
+:root[data-accent="menta"] { --accent: #2fb89a; --accent-ink: #0a5f58; --on-accent: #062a22; }
+:root[data-accent="cielo"] { --accent: #1f6fd8; --accent-ink: #1a45c0; --on-accent: #ffffff; }
 :root[data-theme="dark"][data-accent="laton"] { --accent-ink: #f2b544; }
 :root[data-theme="dark"][data-accent="cobre"] { --accent-ink: #f0a06a; }
 :root[data-theme="dark"][data-accent="menta"] { --accent: #6fdcc4; --accent-ink: #6fdcc4; }
