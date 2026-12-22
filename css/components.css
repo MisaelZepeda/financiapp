@@ -27,19 +27,19 @@
 
 /* ---------- Barra inferior (móvil) ---------- */
 .tabbar {
+    /* Cinco columnas iguales pegadas abajo. Cada estilo solo cambia colores y sombras. */
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-    height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom);
-    display: flex; align-items: center; justify-content: space-around;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    border-top: 1px solid var(--line);
+    height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
+    background: var(--surface); border-top: 1px solid var(--line);
 }
 @media (min-width: 1024px) { .tabbar { display: none; } }
-.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 500; padding: 8px 0; }
-.tab .icon { width: 23px; height: 23px; }
-.tab.activo { color: var(--text); }
-.tab.activo .icon { color: var(--accent-ink); }
-.tab-add { width: 52px; height: 52px; border-radius: 18px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; margin: 0 6px; flex-shrink: 0; box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tab { height: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-2); font-size: 11.5px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.tab-ico { width: 52px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background var(--t) var(--ease); }
+.tab .icon { width: 22px; height: 22px; }
+.tab.activo { color: var(--accent-ink); font-weight: 650; }
+.tab.activo .tab-ico { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.tab-add { justify-self: center; width: 50px; height: 50px; border-radius: 17px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent); }
 .tab-add .icon { width: 24px; height: 24px; }
 
 /* ---------- Encabezado de vista ---------- */

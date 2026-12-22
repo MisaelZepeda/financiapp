@@ -71,45 +71,10 @@ body::before {
     box-shadow: var(--glass-brillo), 0 2px 10px rgba(40, 24, 110, 0.08);
 }
 
-/* ---------- Barra de pestañas flotante en cápsula ---------- */
-.tabbar {
-    left: 12px; right: 12px; bottom: calc(8px + env(safe-area-inset-bottom));
-    height: calc(64px + 22px); padding: 22px 26px 0; border-radius: 0;
-    background: none; border: 0; box-shadow: none;
-    backdrop-filter: none; -webkit-backdrop-filter: none;
-    transition: transform var(--t) var(--ease);
-}
-/* Silueta de la barra: cristal esmerilado con borde de luz. */
-.tb-forma { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none;
-    filter: drop-shadow(0 8px 20px rgba(30, 20, 70, 0.22)) drop-shadow(0 1px 2px rgba(30, 20, 70, 0.10)); }
-.tb-relleno { fill: rgba(255, 255, 255, 0.98); }
-:root[data-theme="dark"] .tb-relleno { fill: rgba(28, 23, 44, 0.98); }
-.tb-linea { fill: none; stroke: rgba(60, 40, 140, 0.14); stroke-width: 1.2; }
-:root[data-theme="dark"] .tb-linea { stroke: rgba(255, 255, 255, 0.22); }
-/* El círculo de la pestaña activa: flota sobre el hueco y se desliza entre pestañas. */
-.tb-burbuja {
-    position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; z-index: 1; pointer-events: none;
-    display: grid; place-items: center; color: var(--on-accent);
-    background: radial-gradient(90% 70% at 30% 20%, rgba(255, 255, 255, 0.45), transparent 60%), var(--accent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent);
-    transition: transform 380ms cubic-bezier(0.34, 1.4, 0.5, 1);
-}
-.tb-burbuja .icon { width: 22px; height: 22px; }
-.tab { position: relative; align-self: stretch; justify-content: center; transition: color var(--t) var(--ease); }
-/* La pestaña activa deja su ícono en el círculo; abajo queda solo el nombre. */
-.tab.activo { color: var(--accent-ink); justify-content: flex-end; padding-bottom: 12px; }
-.tab.activo .icon { visibility: hidden; height: 0; }
-.tab.activo span { font-weight: 650; }
-.tab-add {
-    border-radius: 999px;
-    background: radial-gradient(90% 70% at 30% 20%, rgba(255, 255, 255, 0.45), transparent 60%), var(--accent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 22px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-/* Al bajar, la barra se compacta (solo íconos), como en iOS 26. */
-.tabbar.compacta { transform: translateY(6px) scale(0.94); }
-.tabbar.compacta .tab:not(.activo) span { display: none; }
-.vista { padding-bottom: calc(var(--tabbar) + 76px + env(safe-area-inset-bottom)); }
-@media (min-width: 1024px) { .vista { padding-bottom: 64px; } }
+/* ---------- Barra de pestañas ---------- */
+.tabbar { background: #fdfcff; border-top-color: rgba(60, 40, 140, 0.14); box-shadow: 0 -6px 20px rgba(30, 20, 70, 0.08); }
+:root[data-theme="dark"] .tabbar { background: #1c172c; border-top-color: rgba(255, 255, 255, 0.16); }
+.tab-add { background: radial-gradient(90% 70% at 30% 20%, rgba(255, 255, 255, 0.45), transparent 60%), var(--accent); }
 
 /* ---------- Barra lateral (computadora) ---------- */
 @media (min-width: 1024px) {
