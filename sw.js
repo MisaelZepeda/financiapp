@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v67'; // v67: Inicio: apartados, lo que viene y bloques a tu gusto; sin alcancía
+const CACHE_NAME = 'morralla-cache-v68'; // v68: Tarjetas: conciliar con el banco
 
 const urlsToCache = [
     './',
@@ -45,6 +45,7 @@ const urlsToCache = [
     './js/domain/calculadora.js',
     './js/domain/calendario.js',
     './js/domain/categorias.js',
+    './js/domain/conciliar.js',
     './js/domain/consejos.js',
     './js/domain/fechas.js',
     './js/domain/historias.js',
@@ -74,6 +75,7 @@ const urlsToCache = [
     './js/views/ajustes.js',
     './js/views/analisis.js',
     './js/views/calendario.js',
+    './js/views/conciliar.js',
     './js/views/cuenta.js',
     './js/views/cuentas.js',
     './js/views/inicio.js',

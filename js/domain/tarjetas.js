@@ -83,7 +83,7 @@ export function mesesEntre(desde, hasta) {
 }
 
 // Mensualidad de una compra a MSI que se factura en el corte `corte`, o 0.
-function mensualidadMSI(cuenta, tx, corte) {
+export function mensualidadMSI(cuenta, tx, corte) {
     const meses = Number(tx.msi) || 0;
     const primerCorte = primerCorteDesde(cuenta, tx.fecha);
     if (corte < primerCorte) return 0;
@@ -95,6 +95,11 @@ const r2 = (n) => Math.round(n * 100) / 100;
 // Monto del estado de cuenta que cierra en `corte`: compras del ciclo (las
 // de MSI solo con su mensualidad) menos cashback/abonos del ciclo.
 export function montoEstado(cuenta, transacciones, corte) {
+    return Math.max(0, montoEstadoConSigno(cuenta, transacciones, corte));
+}
+
+// Igual, pero negativo si los reembolsos superan a las compras (saldo a favor).
+export function montoEstadoConSigno(cuenta, transacciones, corte) {
     const desde = cortePrevio(cuenta, corte);
     let total = 0;
     transacciones.forEach(tx => {
@@ -107,7 +112,7 @@ export function montoEstado(cuenta, transacciones, corte) {
             total -= Number(tx.monto) || 0;
         }
     });
-    return Math.max(0, r2(total));
+    return r2(total);
 }
 
 // Compras hechas después del último corte (se pagarán en el siguiente ciclo).
@@ -124,7 +129,7 @@ export function porFacturar(cuenta, transacciones, hoy = new Date()) {
 // ¿El usuario marcó como pagado el estado del periodo ('AAAA-MM') o uno posterior?
 export const estaMarcada = (cuenta, periodo) => !!cuenta.pagadoPeriodo && cuenta.pagadoPeriodo >= periodo;
 
-const esPagoA = (cuenta) => (tx) => !!tx.fecha && ((tx.tipo === 'transferencia' && tx.cuentaDestinoId === cuenta.id)
+export const esPagoA = (cuenta) => (tx) => !!tx.fecha && ((tx.tipo === 'transferencia' && tx.cuentaDestinoId === cuenta.id)
     || (tx.tipo === 'ingreso' && !!tx.abonoDe && tx.cuentaId === cuenta.id));
 
 // Pagos que cuentan para el estado que cierra en `corte`: los hechos desde el día

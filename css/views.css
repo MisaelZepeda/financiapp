@@ -523,3 +523,41 @@ input.ap-monto { height: 56px; font-size: 24px; font-weight: 600; }
 .bloque-ed.oculto b { color: var(--muted); text-decoration: line-through; }
 .bloque-ed .icon-btn { width: 44px; height: 44px; flex-shrink: 0; }
 .bloque-ed .icon-btn:disabled { opacity: .3; }
+
+/* ---------- Conciliar con el banco ---------- */
+.con-acceso { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); color: var(--text); text-decoration: none; }
+.con-acceso > span { flex: 1; min-width: 0; }
+.con-acceso b { display: block; font-size: 14.5px; font-weight: 600; }
+.con-acceso small { font-size: 12.5px; color: var(--text-2); }
+.con-acceso .icon { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent-ink); }
+.con-monto { display: grid; gap: 10px; }
+.con-comp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.con-comp small { display: block; font-size: 12.5px; color: var(--text-2); }
+.con-comp b { font-size: 17px; }
+.con-dif { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px; border-radius: 14px; background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.con-dif .icon { width: 20px; height: 20px; flex-shrink: 0; color: var(--warn); }
+.con-dif.bien { background: color-mix(in srgb, var(--pos) 14%, transparent); }
+.con-dif.bien .icon { color: var(--pos); }
+.con-dif b { font-size: 15px; }
+.con-dif small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-2); }
+.con-sub { margin: 0 0 4px; font-size: 14.5px; font-weight: 600; }
+.con-causa { padding: 12px 0; border-top: 1px solid var(--line); }
+.con-sub + .con-causa { border-top: 0; }
+.con-causa > b { font-size: 14.5px; font-weight: 600; }
+.con-causa p { margin: 3px 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--text-2); }
+.con-tx { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-top: 6px; border-radius: 12px; background: var(--surface-2); color: var(--text); text-align: left; }
+.con-tx > span { flex: 1; min-width: 0; font-size: 14px; }
+.con-tx small { display: block; font-size: 12.5px; color: var(--text-2); }
+.con-tx .icon { width: 16px; height: 16px; color: var(--text-2); }
+#con-res > .btn-block { margin-top: 10px; }
+.con-linea { gap: 4px; padding-top: 4px; padding-bottom: 4px; }
+.con-check { width: 44px; height: 44px; margin-left: -10px; flex-shrink: 0; display: grid; place-items: center; }
+.con-check i { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--muted); display: grid; place-items: center; }
+.con-check .icon { width: 15px; height: 15px; }
+.con-linea.visto .con-check i { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.con-cuerpo { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--text); }
+.con-cuerpo .fila-titulo, .con-cuerpo .fila-sub { display: block; }
+.con-cuerpo > .num { font-weight: 600; font-size: 15px; }
+.con-linea.visto .con-cuerpo { opacity: .6; }
+.con-resto { margin: 12px 0 0; font-size: 14px; }
+.con-resto.bien { color: var(--pos); font-weight: 600; }

@@ -81,6 +81,11 @@ export function guardarApartado(id, apartado) {
     });
 }
 
+// Estado de cuenta que ya coincide con el banco: { corte, monto } (ver views/conciliar.js).
+export function guardarConciliado(id, conciliado) {
+    return actualizar({ [`cuentas/${id}/conciliado`]: { ...conciliado, fecha: hoyISO() } });
+}
+
 // Una sola vez por usuario: guarda el plazo de pago de sus tarjetas (ver domain/plazos.js).
 export function migrarPlazos() {
     if (datos().ajustes?.plazosMigrados) return Promise.resolve();

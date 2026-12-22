@@ -4,7 +4,7 @@ import { sel } from '../core/store.js';
 import { icon } from '../lib/icons.js';
 import { money, escapeHtml, TIPO_CUENTA, fechaLarga, cuandoRelativo } from '../lib/format.js';
 import { txAgrupadasHTML, vacioHTML, tarjetaVisualHTML } from '../components/piezas.js';
-import { estadoPago, porFacturar } from '../domain/tarjetas.js';
+import { estadoPago, porFacturar, montoEstadoConSigno, ultimoCorte } from '../domain/tarjetas.js';
 import { msiDeCuenta } from '../domain/msi.js';
 import { tarjetaApartadoHTML } from '../components/apartados.js';
 
@@ -35,7 +35,8 @@ export function render({ id }) {
             <div><small>Estado</small>${e.pagada ? `<span class="badge badge-pos">${icon('check')}Pagada</span>${e.marcada ? ` <button class="link" data-action="desmarcarPagada" data-id="${escapeHtml(id)}">Deshacer</button>` : ''}` : `<span class="badge ${e.dias < 0 ? 'badge-neg' : e.dias <= 3 ? 'badge-warn' : ''}">Faltan <span class="privado">${money(e.pendiente)}</span></span> <button class="link" data-action="marcarPagada" data-id="${escapeHtml(id)}">Marcar pagada</button>`}</div>
             <div><small>Corte</small><b>${fechaLarga(e.corte)}</b></div>
             <div><small>Compras para el próximo corte</small><b class="num privado">${money(porFacturar(c, sel.transacciones()))}</b></div>
-        </div>` : ''}`;
+        </div>` : ''}
+        ${c.diaCorte ? conciliarHTML(c) : ''}`;
     }
 
     const acciones = cred
@@ -55,6 +56,15 @@ export function render({ id }) {
             <div class="card card-flush">${txs.length ? txAgrupadasHTML(txs.slice(0, 60)) : vacioHTML('list', 'Sin movimientos en esta cuenta.')}
             ${txs.length > 60 ? `<div style="padding:14px 18px;"><a class="btn btn-soft btn-block" href="#/movimientos?cuenta=${encodeURIComponent(id)}">Ver todos</a></div>` : ''}</div>
         </section>`;
+}
+
+// Acceso a conciliar y, si ya se hizo con el último estado, su resultado.
+function conciliarHTML(c) {
+    const corte = ultimoCorte(c), k = c.conciliado;
+    const hecho = k?.corte === corte;
+    const cambio = hecho && Math.abs(montoEstadoConSigno(c, sel.transacciones(), corte) - k.monto) >= 0.01;
+    return `<a class="con-acceso" href="#/cuenta/${encodeURIComponent(c.id)}/conciliar">${icon(hecho && !cambio ? 'check-circle' : 'search')}
+        <span><b>${hecho && !cambio ? 'Conciliado con tu banco' : 'Conciliar con el banco'}</b><small>${cambio ? 'El estado cambió desde que lo conciliaste' : hecho ? `Estado del ${fechaLarga(corte)}` : '¿No coincide con tu banco? Encuentra la diferencia'}</small></span>${icon('chevron-right')}</a>`;
 }
 
 // Compras a meses sin intereses de la tarjeta: avance, lo que falta y cuándo se libera.
