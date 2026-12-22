@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v73'; // v73: Pantallas vacías con Tlaco y transiciones más suaves
+const CACHE_NAME = 'morralla-cache-v74'; // v74: Movimientos: filtros sin sombras cortadas y filas del mismo papel
 
 const urlsToCache = [
     './',

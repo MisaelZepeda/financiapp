@@ -426,3 +426,6 @@ input.etiqueta-input { width: 130px; height: 30px; padding: 0 11px; border-radiu
 .toast.saliendo { pointer-events: none; animation: encoger 150ms ease-in forwards; }
 @keyframes desaparecer { to { opacity: 0; } }
 @keyframes encoger { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+/* En reposo la fila deja ver el papel de su tarjeta; el fondo solo hace falta al deslizar. */
+.swipe:not(.deslizando):not(.abierta) > .swipe-fila { background: transparent; }

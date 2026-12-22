@@ -45,7 +45,7 @@ function listaHTML() {
     const montoGasto = (t) => f.categoriaId ? partesDe(t).filter(p => p.categoriaId === f.categoriaId).reduce((a, p) => a + p.monto, 0) : t.monto;
     const gastos = txs.filter(t => t.tipo === 'gasto' && !t.paraTercero).reduce((a, t) => a + montoGasto(t) / (Number(t.msi) > 1 ? Number(t.msi) : 1), 0);
     const ingresos = txs.filter(t => t.tipo === 'ingreso' && !t.abonoDe).reduce((a, t) => a + t.monto, 0);
-    const resumen = `<div class="mov-resumen"><span>${txs.length} movimiento${txs.length === 1 ? '' : 's'}</span>
+    const resumen = `<div class="mov-resumen"><span class="mov-total">${txs.length.toLocaleString('es-MX')} movimiento${txs.length === 1 ? '' : 's'}</span>
         ${ingresos ? `<span>Ingresos <b class="num privado pos">+${money(ingresos)}</b></span>` : ''}
         ${gastos ? `<span>Gastos <b class="num privado">${money(gastos)}</b></span>` : ''}</div>`;
     if (!sel.transacciones().length) return `<div class="card">${vacioTlacoHTML('tranquilo', 'Aquí verás tus movimientos', 'Registra un gasto, un ingreso o una transferencia y aparecerá en esta lista.', `<button class="btn btn-primary" data-action="nuevo">${icon('plus')}Registrar movimiento</button>`)}</div>`;
@@ -71,7 +71,7 @@ export function render() {
     const etiquetas = [...new Set(sel.transacciones().flatMap(t => t.etiquetas || []))].sort();
     return `
         <div class="search"><span>${icon('search')}</span><input type="search" placeholder="Buscar por descripción, categoría o monto" value="${escapeHtml(f.q)}" data-input="movBuscar" aria-label="Buscar movimientos"></div>
-        <div class="chips chips-scroll" style="margin:12px -16px 4px;">
+        <div class="chips chips-scroll mov-filtros">
             ${[['todos', 'Todos'], ['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']].map(([v, t]) => `<button class="chip ${f.tipo === v ? 'activo' : ''}" data-action="movTipo" data-v="${v}">${t}</button>`).join('')}
             ${selectChip('cuentaId', f.cuentaId, sel.cuentas().map(c => [c.id, c.nombre]), 'Cuenta')}
             ${selectChip('categoriaId', f.categoriaId, sel.categorias().map(c => [c.id, c.nombre]), 'Categoría')}
