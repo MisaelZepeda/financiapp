@@ -561,3 +561,4 @@ input.ap-monto { height: 56px; font-size: 24px; font-weight: 600; }
 .con-linea.visto .con-cuerpo { opacity: .6; }
 .con-resto { margin: 12px 0 0; font-size: 14px; }
 .con-resto.bien { color: var(--pos); font-weight: 600; }
+.con-lista { margin-top: 14px; }

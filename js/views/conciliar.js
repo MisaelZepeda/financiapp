@@ -106,7 +106,7 @@ function lineasHTML(c) {
     const clave = (l) => l.tx.id;
     const sin = lineas.filter(l => !e.vistos.has(clave(l)));
     const TIPO = { msi: 'Mensualidad', reembolso: 'Reembolso', pago: 'Pago' };
-    return `<section class="card">
+    return `<section class="card con-lista">
         <div class="card-head"><h2 class="card-title">Lo que cuenta Morralla</h2><span class="card-meta">${lineas.length - sin.length} de ${lineas.length}</span></div>
         ${lineas.length ? `<p class="hint">Palomea lo que sí aparezca en tu estado de cuenta. Lo que quede sin palomear es lo que hay que revisar.</p>
         <div class="lista">${lineas.map(l => {
