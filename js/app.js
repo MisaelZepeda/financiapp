@@ -35,6 +35,7 @@ import * as cuentas from './views/cuentas.js';
 import * as cuenta from './views/cuenta.js';
 import * as conciliar from './views/conciliar.js';
 import * as comprar from './views/comprar.js';
+import * as buscar from './views/buscar.js';
 import * as ajustes from './views/ajustes.js';
 import * as mas from './views/mas.js';
 import * as teDeben from './views/te-deben.js';
@@ -51,6 +52,7 @@ definirRuta('/ajustes', ajustes);
 definirRuta('/mas', mas);
 definirRuta('/te-deben', teDeben);
 definirRuta('/comprar', comprar);
+definirRuta('/buscar', buscar);
 definirRuta('/nuevo', {}); // Siri y Atajos: abre el registro prellenado
 
 // Barra de abajo: lo de todos los días. Lo demás vive en "Más".
@@ -86,6 +88,7 @@ function pintarNav() {
     document.getElementById('sidebar').innerHTML = `
         <div class="brand"><img src="logo.svg" alt="">morralla</div>
         <button class="btn btn-primary side-add" data-action="nuevo">${icon('plus')}Nuevo movimiento</button>
+        <a class="side-link ${activo(['/buscar']) ? 'activo' : ''}" href="#/buscar">${icon('search')}Buscar</a>
         ${LATERAL.map(x => x ? `<a class="side-link ${activoLateral(x[3]) ? 'activo' : ''}" href="${x[0]}">${icon(x[1])}${x[2]}</a>` : '<div class="side-sep"></div><p class="side-label">Planear</p>').join('')}
         <div class="side-bottom"><a class="side-link ${activo(['/ajustes']) ? 'activo' : ''}" href="#/ajustes">${icon('settings')}Ajustes</a></div>`;
     const [a, b, c, d] = NAV;
@@ -101,6 +104,7 @@ function pintarTop(vista, params) {
         ${t.atras ? `<a class="icon-btn top-back" href="${t.atras}" aria-label="Volver">${icon('chevron-right', 'rot180')}</a>` : ''}
         <div class="top-title"><h1>${escapeHtml(t.titulo || '')}</h1>${t.subtitulo ? `<p>${escapeHtml(t.subtitulo)}</p>` : ''}</div>
         ${store.demo ? '<span class="badge badge-warn">Demo</span>' : ''}
+        ${rutaActual().patron === '/inicio' ? `<a class="icon-btn" href="#/buscar" aria-label="Buscar" title="Buscar">${icon('search')}</a>` : ''}
         <button class="icon-btn" data-action="togglePrivacidad" aria-label="${store.ui.privacidad ? 'Mostrar montos' : 'Ocultar montos'}" title="${store.ui.privacidad ? 'Mostrar montos' : 'Ocultar montos'}">${icon(store.ui.privacidad ? 'eye-off' : 'eye')}</button>
         <button class="icon-btn" data-action="alternarTema" aria-label="${oscuro ? 'Ver en tema claro durante esta sesión' : 'Ver en tema oscuro durante esta sesión'}" title="${oscuro ? 'Tema claro (solo esta sesión)' : 'Tema oscuro (solo esta sesión)'}">${icon(oscuro ? 'sun' : 'moon')}</button>
         <button class="icon-btn" data-action="abrirAvisos" aria-label="Avisos">${icon('bell')}${avisos ? '<span class="dot"></span>' : ''}</button>

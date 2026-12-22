@@ -266,13 +266,15 @@ on('moverMeta', async (form) => {
 }, 'submit');
 
 // ---------- Recurrente ----------
-export function abrirFormRecurrente(id = null) {
-    const r = id ? sel.recurrentes().find(x => x.id === id) : null;
+// `inicial`: valores para uno nuevo (p. ej. una suscripción detectada, con su `clave`).
+export function abrirFormRecurrente(id = null, inicial = null) {
+    const editado = id ? sel.recurrentes().find(x => x.id === id) : null;
+    const r = editado || inicial;
     const tipo = r?.tipo || 'gasto';
     const cuentas = sel.cuentas();
     abrirHoja({
-        titulo: r ? 'Editar pago fijo' : 'Nuevo pago fijo',
-        html: `<form data-submit="guardarRecurrente" data-id="${escapeHtml(id || '')}">
+        titulo: editado ? 'Editar pago fijo' : 'Nuevo pago fijo',
+        html: `<form data-submit="guardarRecurrente" data-id="${escapeHtml(id || '')}" data-clave="${escapeHtml(inicial?.clave || '')}">
             <input type="hidden" name="tipo" value="${tipo}">
             <div class="field"><div class="seg" id="fr-tipo">${['gasto', 'ingreso'].map(t => `<button type="button" class="${t === tipo ? 'activo' : ''}" data-action="frTipo" data-t="${t}">${t === 'gasto' ? 'Gasto' : 'Ingreso'}</button>`).join('')}</div></div>
             <div class="field"><label for="fr-desc">Descripción</label><input id="fr-desc" name="desc" required placeholder="Ej. Netflix, renta, nómina" value="${escapeHtml(r?.desc || '')}"></div>
@@ -287,7 +289,7 @@ export function abrirFormRecurrente(id = null) {
             </div>
             ${r ? `<div class="field"><label for="fr-prox">Próxima fecha</label><input id="fr-prox" name="proximaFecha" type="date" value="${r.proximaFecha || ''}"></div>` : ''}
             <div class="hoja-foot">
-                ${r ? '<button type="button" class="btn btn-danger-soft" data-action="frBorrar" style="flex:0 0 auto;">' + icon('trash') + '</button>' : ''}
+                ${editado ? '<button type="button" class="btn btn-danger-soft" data-action="frBorrar" style="flex:0 0 auto;">' + icon('trash') + '</button>' : ''}
                 <button type="submit" class="btn btn-primary">Guardar</button>
             </div>
         </form>`,
@@ -309,6 +311,8 @@ on('guardarRecurrente', async (form) => {
     const prox = v(form, 'proximaFecha');
     if (prox) rec.proximaFecha = prox;
     await A.guardarRecurrente(rec);
+    // Aunque le cambies el nombre, no se vuelve a sugerir.
+    if (form.dataset.clave) await A.guardarAjustes({ [`suscripcionesNo/${form.dataset.clave}`]: true });
     cerrarHoja(); toast('Pago fijo guardado');
 }, 'submit');
 on('frBorrar', async () => {

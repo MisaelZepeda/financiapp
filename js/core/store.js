@@ -86,7 +86,7 @@ export const sel = {
     recurrentes: () => memorizar('recs', () => Object.values(store.datos.recurrentes).sort((a, b) => (a.proximaFecha || '').localeCompare(b.proximaFecha || ''))),
     avisos: () => memorizar('avisos', () => construirAvisos({
         cuentas: sel.cuentas(), transacciones: sel.transacciones(), categorias: sel.categorias(),
-        metas: sel.metas(), saldos: sel.saldos(), recurrentes: sel.recurrentes(), descartadas: store.datos.notifDescartadas,
+        metas: sel.metas(), saldos: sel.saldos(), recurrentes: sel.recurrentes(), descartadas: store.datos.notifDescartadas, ignoradas: store.datos.ajustes?.suscripcionesNo,
     })),
     perfil: () => store.datos.perfil || {},
     ajustes: () => store.datos.ajustes || {},

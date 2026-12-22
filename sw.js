@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v69'; // v69: ¿Con cuál pago? y simulador de meses sin intereses
+const CACHE_NAME = 'morralla-cache-v70'; // v70: Suscripciones detectadas, subidas de precio y buscador global
 
 const urlsToCache = [
     './',
@@ -42,6 +42,7 @@ const urlsToCache = [
     './js/domain/applepay.js',
     './js/domain/autocategoria.js',
     './js/domain/bloques.js',
+    './js/domain/buscar.js',
     './js/domain/calculadora.js',
     './js/domain/calendario.js',
     './js/domain/categorias.js',
@@ -61,6 +62,7 @@ const urlsToCache = [
     './js/domain/retos.js',
     './js/domain/saldos.js',
     './js/domain/salud.js',
+    './js/domain/suscripciones.js',
     './js/domain/tarjetas.js',
     './js/domain/terceros.js',
     './js/domain/topes.js',
@@ -75,6 +77,7 @@ const urlsToCache = [
     './js/views/acceso.js',
     './js/views/ajustes.js',
     './js/views/analisis.js',
+    './js/views/buscar.js',
     './js/views/calendario.js',
     './js/views/comprar.js',
     './js/views/conciliar.js',

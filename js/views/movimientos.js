@@ -7,6 +7,7 @@ import { money, escapeHtml, nombreMesAnio } from '../lib/format.js';
 import { txAgrupadasHTML, vacioHTML } from '../components/piezas.js';
 import { mesKey, ultimosMeses } from '../domain/fechas.js';
 import { partesDe, fraccionDelMes } from '../domain/analisis.js';
+import { coincide, textoDeMovimiento } from '../domain/buscar.js';
 
 const f = { tipo: 'todos', cuentaId: '', categoriaId: '', etiqueta: '', mes: '', q: '', limite: 80 };
 
@@ -17,12 +18,14 @@ export function alEntrar(params) {
     if (params.cuenta !== undefined) { Object.assign(f, { cuentaId: params.cuenta, tipo: 'todos', categoriaId: '', etiqueta: '', mes: '', q: '' }); }
     if (params.categoria !== undefined) { Object.assign(f, { categoriaId: params.categoria, tipo: 'gasto', cuentaId: '', etiqueta: '', q: '' }); }
     if (params.etiqueta !== undefined) { Object.assign(f, { etiqueta: params.etiqueta, tipo: 'todos', cuentaId: '', categoriaId: '', mes: '', q: '' }); }
+    if (params.q !== undefined) { Object.assign(f, { q: params.q, tipo: 'todos', cuentaId: '', categoriaId: '', etiqueta: '', mes: '' }); }
     if (params.mes !== undefined) f.mes = params.mes;
     f.limite = 80;
 }
 
 function filtradas() {
-    const q = f.q.trim().toLowerCase();
+    const q = f.q.trim();
+    const cuentas = Object.fromEntries(sel.cuentas().map(c => [c.id, c])), cats = Object.fromEntries(sel.categorias().map(c => [c.id, c]));
     return sel.transacciones().filter(t => {
         if (f.tipo !== 'todos' && t.tipo !== f.tipo) return false;
         if (f.cuentaId && t.cuentaId !== f.cuentaId && t.cuentaDestinoId !== f.cuentaId) return false;
@@ -30,11 +33,7 @@ function filtradas() {
         if (f.etiqueta && !t.etiquetas?.includes(f.etiqueta)) return false;
         // Con un mes elegido, las compras a MSI de meses anteriores siguen apareciendo mientras corren sus mensualidades.
         if (f.mes && !(t.tipo === 'gasto' ? fraccionDelMes(t, f.mes) > 0 : t.fecha?.startsWith(f.mes))) return false;
-        if (q) {
-            const texto = `${t.desc || ''} ${sel.categoria(t.categoriaId).nombre || ''} ${sel.cuenta(t.cuentaId)?.nombre || ''} ${t.monto} ${(t.etiquetas || []).map(e => '#' + e).join(' ')}`.toLowerCase();
-            if (!texto.includes(q)) return false;
-        }
-        return true;
+        return !q || coincide(textoDeMovimiento(t, cuentas, cats), q);
     });
 }
 

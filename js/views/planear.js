@@ -1,6 +1,6 @@
 // Planear: Presupuestos, Calendario, Metas, Recurrentes y Retos en una sola sección con pestañas.
 
-import { sel } from '../core/store.js';
+import { store, sel } from '../core/store.js';
 import { on } from '../core/eventos.js';
 import * as A from '../core/actions.js';
 import { icon } from '../lib/icons.js';
@@ -9,9 +9,11 @@ import { vacioHTML, colorCategoria, icoCat } from '../components/piezas.js';
 import { calendarioHTML } from './calendario.js';
 import { retosHTML, celebrarRetos } from './retos.js';
 import { abrirHoja, cerrarHoja, toast } from '../components/capas.js';
-import { abrirFormCategoria } from '../components/formularios.js';
+import { abrirFormCategoria, abrirFormRecurrente } from '../components/formularios.js';
 import { resumenMes } from '../domain/analisis.js';
 import { pendientes, FRECUENCIAS } from '../domain/recurrentes.js';
+import { detectarSuscripciones, subidasDePrecio } from '../domain/suscripciones.js';
+import { clavePrecio } from '../domain/notificaciones.js';
 import { mesKey, hoyISO, ultimoDiaMes, diasEntre, aFecha } from '../domain/fechas.js';
 
 const TABS = { presupuestos: 'Presupuestos', calendario: 'Calendario', metas: 'Metas', recurrentes: 'Pagos fijos', retos: 'Retos' };
@@ -127,6 +129,34 @@ function metasHTML() {
 }
 
 // ---------- Recurrentes ----------
+const detectadas = () => detectarSuscripciones(sel.transacciones(), sel.recurrentes(), sel.ajustes().suscripcionesNo);
+const subidas = () => subidasDePrecio(sel.transacciones(), sel.recurrentes()).filter(s => !store.datos.notifDescartadas?.[clavePrecio(s)]);
+
+// Lo que subió de precio y lo que se repite cada mes sin estar en la lista.
+function sugerenciasHTML() {
+    const caras = subidas(), nuevas = detectadas();
+    const subio = caras.length ? `<section class="card sus-card"><h2 class="card-title">Subió de precio</h2>${caras.map(s => `<div class="sus-item">
+        <div class="sus-txt"><b>${escapeHtml(s.desc)}</b><span>De <span class="privado">${money(s.antes)}</span> a <b class="privado">${money(s.ahora)}</b> al mes</span>
+            <small>Son <span class="privado">${money((s.ahora - s.antes) * 12)}</span> más al año</small></div>
+        <div class="sus-acc">${s.recurrenteId ? `<button class="btn btn-soft btn-sm" data-action="susPrecio" data-id="${escapeHtml(s.recurrenteId)}" data-monto="${s.ahora}">Actualizar pago fijo</button>` : ''}
+            <button class="btn btn-ghost btn-sm" data-action="susVisto" data-key="${escapeHtml(clavePrecio(s))}">${s.recurrenteId ? 'Dejar igual' : 'Entendido'}</button></div></div>`).join('')}</section>` : '';
+    const repetidos = nuevas.length ? `<section class="card sus-card"><h2 class="card-title">Se repiten cada mes</h2>
+        <p class="hint">Los encontré en tus movimientos. Si los agregas, aparecen en tu calendario y te aviso cuando toquen.</p>
+        ${nuevas.map(s => `<div class="sus-item"><div class="sus-txt"><b>${escapeHtml(s.desc)}</b><span><span class="privado">${money(s.monto)}</span> · cerca del día ${s.diaMes}</span>
+            <small>${s.veces >= 6 ? "6 meses o más" : `${s.veces} meses seguidos`} · ${escapeHtml(sel.cuenta(s.cuentaId)?.nombre || 'Sin cuenta')}</small></div>
+        <div class="sus-acc"><button class="btn btn-soft btn-sm" data-action="susAgregar" data-clave="${escapeHtml(s.clave)}">Agregar</button>
+            <button class="btn btn-ghost btn-sm" data-action="susNo" data-clave="${escapeHtml(s.clave)}">No sugerir</button></div></div>`).join('')}</section>` : '';
+    return subio + repetidos;
+}
+
+on('susAgregar', (el) => {
+    const s = detectadas().find(x => x.clave === el.dataset.clave);
+    if (s) abrirFormRecurrente(null, { ...s, tipo: 'gasto', frecuencia: 'mensual' });
+});
+on('susNo', async (el) => { await A.guardarAjustes({ [`suscripcionesNo/${el.dataset.clave}`]: true }); toast('Ya no te lo sugiero'); });
+on('susPrecio', async (el) => { await A.guardarRecurrente({ id: el.dataset.id, monto: Number(el.dataset.monto) }); toast('Pago fijo actualizado'); });
+on('susVisto', (el) => A.descartarAvisos([el.dataset.key]));
+
 function recurrentesHTML() {
     const recs = sel.recurrentes();
     const pend = pendientes(recs);
@@ -148,7 +178,8 @@ function recurrentesHTML() {
     const mensualGasto = recs.filter(r => r.activo !== false && r.tipo === 'gasto').reduce((a, r) => a + r.monto * (r.frecuencia === 'semanal' ? 4.33 : r.frecuencia === 'quincenal' ? 2 : 1), 0);
     return `${pend.length ? `<div class="banner">${icon('repeat')}<p><b>${pend.length}</b> pago${pend.length > 1 ? 's' : ''} fijo${pend.length > 1 ? 's' : ''} por registrar.</p><button class="btn btn-primary btn-sm" data-action="generarPendientes">Registrar todos</button></div>` : ''}
         <div class="acciones-top"><span class="hint">Gasto fijo aprox.: <b class="privado">${money(mensualGasto)}</b> al mes</span><button class="btn btn-primary" data-action="nuevoRecurrente">${icon('plus')}Nuevo</button></div>
-        <section class="card card-flush">${recs.length ? `<div class="lista">${recs.map(fila).join('')}</div>` : vacioHTML('repeat', 'Agrega pagos que se repiten: renta, suscripciones, nómina.')}</section>`;
+        <section class="card card-flush">${recs.length ? `<div class="lista">${recs.map(fila).join('')}</div>` : vacioHTML('repeat', 'Agrega pagos que se repiten: renta, suscripciones, nómina.')}</section>
+        ${sugerenciasHTML()}`;
 }
 
 export function render({ tab = 'presupuestos' }) {

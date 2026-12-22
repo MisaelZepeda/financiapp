@@ -6,12 +6,17 @@ import { mesKey } from './fechas.js';
 import { estadoPago } from './tarjetas.js';
 import { estadoApartado } from './apartados.js';
 import { pendientes } from './recurrentes.js';
+import { detectarSuscripciones, subidasDePrecio } from './suscripciones.js';
 import { resumenMes } from './analisis.js';
 
 // Claves válidas para Firebase (sin . # $ / [ ] ni espacios).
 export const clave = (...partes) => partes.join('_').replace(/[.#$/[\]\s]/g, '-');
 
-export function construirAvisos({ cuentas, transacciones, categorias, metas, recurrentes, saldos = {}, descartadas = {} }, hoy = new Date()) {
+// Una subida descartada no vuelve a avisar hasta que cambie el precio.
+export const clavePrecio = (s) => clave('precio', s.clave, s.ahora);
+const pesos = (n) => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function construirAvisos({ cuentas, transacciones, categorias, metas, recurrentes, saldos = {}, descartadas = {}, ignoradas = {} }, hoy = new Date()) {
     const avisos = [];
     const periodo = mesKey(hoy);
 
@@ -53,6 +58,18 @@ export function construirAvisos({ cuentas, transacciones, categorias, metas, rec
         key: clave('rec', ...pend.map(r => `${r.id}@${r.proximaFecha}`).sort()), tono: 'info', icono: 'repeat',
         titulo: `${pend.length} recurrente${pend.length > 1 ? 's' : ''} por registrar`,
         detalle: pend.slice(0, 3).map(r => r.desc).join(', '), ruta: '#/planear/recurrentes',
+    });
+
+    subidasDePrecio(transacciones, recurrentes, hoy).forEach(s => avisos.push({
+        key: clavePrecio(s), tono: 'warning', icono: 'trending-up',
+        titulo: `${s.desc} subió de precio`, detalle: `De ${pesos(s.antes)} a ${pesos(s.ahora)} al mes`, ruta: '#/planear/recurrentes',
+    }));
+
+    const nuevas = detectarSuscripciones(transacciones, recurrentes, ignoradas, hoy);
+    if (nuevas.length) avisos.push({
+        key: clave('suscr', ...nuevas.map(s => s.clave).sort().slice(0, 8)), tono: 'info', icono: 'repeat',
+        titulo: nuevas.length > 1 ? `${nuevas.length} pagos se repiten cada mes` : `${nuevas[0].desc} se repite cada mes`,
+        detalle: 'Agrégalos a Pagos fijos si quieres', ruta: '#/planear/recurrentes',
     });
 
     metas.forEach(m => {

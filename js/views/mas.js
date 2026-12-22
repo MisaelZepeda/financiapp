@@ -28,6 +28,7 @@ const GRUPOS = [
 export function render() {
     const p = sel.perfil();
     return `<a class="card mas-perfil" href="#/ajustes">${avatarHTML(p)}<div><b>${escapeHtml(p.nombre || 'Tu perfil')}</b><span>${escapeHtml(store.demo ? 'Modo demo' : store.usuario?.email || '')}</span></div>${icon('chevron-right', 'chev')}</a>
+        <a class="search mas-buscar" href="#/buscar">${icon('search')}Buscar en Morralla</a>
         ${GRUPOS.map(([nombre, items]) => `<p class="lista-label mas-grupo">${nombre}</p>
             <div class="mas-grid">${items.map(([ruta, ico, t, d]) => `<a class="mas-item" href="${ruta}">
                 <span class="mas-ico">${icon(ico)}</span><span class="mas-txt"><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>`).join('')}`;

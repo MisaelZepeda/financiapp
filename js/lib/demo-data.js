@@ -44,7 +44,7 @@ export function construirDemo(hoy = new Date()) {
         add(8, { tipo: 'gasto', monto: Math.round(640 * v), desc: 'Luz y agua', categoriaId: 'servicios', cuentaId: 'nomina' });
         add(9, { tipo: 'gasto', monto: 599, desc: 'Internet', categoriaId: 'servicios', cuentaId: 'nomina' });
         add(12, { tipo: 'gasto', monto: 219, desc: 'Netflix', categoriaId: 'suscripciones', cuentaId: 'platino' });
-        add(13, { tipo: 'gasto', monto: 129, desc: 'Spotify', categoriaId: 'suscripciones', cuentaId: 'platino' });
+        add(13, { tipo: 'gasto', monto: m ? 129 : 149, desc: 'Spotify', categoriaId: 'suscripciones', cuentaId: 'platino' });
         add(7, { tipo: 'gasto', monto: Math.round(310 * v), desc: 'Uber', categoriaId: 'transporte', cuentaId: 'viajes' });
         add(16, { tipo: 'gasto', monto: Math.round(700 * v), desc: 'Gasolina', categoriaId: 'transporte', cuentaId: 'platino' });
         add(21, { tipo: 'gasto', monto: Math.round(560 * v), desc: 'Cine y cena', categoriaId: 'ocio', cuentaId: 'viajes' });
