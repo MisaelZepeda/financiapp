@@ -6,6 +6,7 @@ import { money, escapeHtml, TIPO_CUENTA, fechaLarga, cuandoRelativo } from '../l
 import { txAgrupadasHTML, vacioHTML, tarjetaVisualHTML } from '../components/piezas.js';
 import { estadoPago, porFacturar } from '../domain/tarjetas.js';
 import { msiDeCuenta } from '../domain/msi.js';
+import { tarjetaApartadoHTML } from '../components/apartados.js';
 
 export const titulo = ({ id }) => {
     const c = sel.cuenta(id);
@@ -48,7 +49,7 @@ export function render({ id }) {
             ${credito}
             <div class="acciones-rapidas">${acciones.map(([a, i, t]) => `<button data-action="${a}" data-id="${escapeHtml(id)}"><span>${icon(i === 'minus' ? 'trending-down' : i)}</span>${t}</button>`).join('')}</div>
         </section>
-        ${cred ? msiHTML(c) : ''}
+        ${cred ? msiHTML(c) : `<div class="seccion">${tarjetaApartadoHTML(c)}</div>`}
         <section class="seccion">
             <div class="seccion-head"><h2>Movimientos</h2><span class="card-meta">${txs.length}</span></div>
             <div class="card card-flush">${txs.length ? txAgrupadasHTML(txs.slice(0, 60)) : vacioHTML('list', 'Sin movimientos en esta cuenta.')}

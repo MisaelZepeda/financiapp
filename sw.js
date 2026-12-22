@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v66'; // v66: fecha límite en fin de semana se adelanta al viernes
+const CACHE_NAME = 'morralla-cache-v67'; // v67: Inicio: apartados, lo que viene y bloques a tu gusto; sin alcancía
 
 const urlsToCache = [
     './',
@@ -18,7 +18,7 @@ const urlsToCache = [
     './css/tokens.css',
     './css/views.css',
     './js/app.js',
-    './js/components/alcancia.js',
+    './js/components/apartados.js',
     './js/components/biblioteca-cuentas.js',
     './js/components/capas.js',
     './js/components/detalle-tx.js',
@@ -37,10 +37,11 @@ const urlsToCache = [
     './js/core/eventos.js',
     './js/core/router.js',
     './js/core/store.js',
-    './js/domain/alcancia.js',
     './js/domain/analisis.js',
+    './js/domain/apartados.js',
     './js/domain/applepay.js',
     './js/domain/autocategoria.js',
+    './js/domain/bloques.js',
     './js/domain/calculadora.js',
     './js/domain/calendario.js',
     './js/domain/categorias.js',

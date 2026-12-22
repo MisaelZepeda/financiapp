@@ -4,13 +4,14 @@
 
 import { mesKey } from './fechas.js';
 import { estadoPago } from './tarjetas.js';
+import { estadoApartado } from './apartados.js';
 import { pendientes } from './recurrentes.js';
 import { resumenMes } from './analisis.js';
 
 // Claves válidas para Firebase (sin . # $ / [ ] ni espacios).
 export const clave = (...partes) => partes.join('_').replace(/[.#$/[\]\s]/g, '-');
 
-export function construirAvisos({ cuentas, transacciones, categorias, metas, recurrentes, descartadas = {} }, hoy = new Date()) {
+export function construirAvisos({ cuentas, transacciones, categorias, metas, recurrentes, saldos = {}, descartadas = {} }, hoy = new Date()) {
     const avisos = [];
     const periodo = mesKey(hoy);
 
@@ -22,6 +23,15 @@ export function construirAvisos({ cuentas, transacciones, categorias, metas, rec
             key: clave('tdc', c.id, e.periodo, estado), tono: e.dias < 0 ? 'danger' : 'warning', icono: e.dias < 0 ? 'alert-triangle' : 'credit-card',
             titulo: e.dias < 0 ? `${c.nombre}: pago atrasado` : (e.dias === 0 ? `${c.nombre}: se paga hoy` : `${c.nombre}: paga en ${e.dias} día${e.dias === 1 ? '' : 's'}`),
             detalle: 'Tarjeta de crédito', ruta: `#/cuenta/${c.id}`,
+        });
+    });
+
+    cuentas.forEach(c => {
+        const a = estadoApartado(c, saldos[c.id]);
+        if (!a?.usado) return;
+        avisos.push({
+            key: clave('apartado', c.id, periodo), tono: 'warning', icono: 'alert-triangle',
+            titulo: `${c.nombre}: estás usando tu ahorro`, detalle: 'El saldo es menor que lo que apartaste', ruta: `#/cuenta/${c.id}`,
         });
     });
 

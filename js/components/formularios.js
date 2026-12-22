@@ -180,6 +180,7 @@ on('guardarCuenta', async (form) => {
         cuenta.limite = n(form, 'limite');
         Object.assign(cuenta, f, { mesesPago: f.diaPago ? f.mesesPago : null });
     } else { cuenta.limite = null; cuenta.diaCorte = null; cuenta.diaPago = null; cuenta.mesesPago = null; cuenta.pagadoPeriodo = null; }
+    if (tipo === 'credito') { cuenta.apartado = null; cuenta.apartadoMetaId = null; cuenta.apartadoYaAbonado = null; }
     const id = await A.guardarCuenta(cuenta, n(form, 'saldo'));
     cerrarHoja();
     toast(form.dataset.id ? 'Cuenta actualizada' : 'Cuenta agregada');
@@ -207,7 +208,7 @@ export function abrirFormMeta(id = null) {
             <div class="field"><label for="fm-nombre">Nombre</label><input id="fm-nombre" name="nombre" required placeholder="Ej. Fondo de emergencia" value="${escapeHtml(m?.nombre || '')}"></div>
             <div class="field-row">
                 <div class="field"><label for="fm-obj">Objetivo</label><input id="fm-obj" name="montoObjetivo" inputmode="decimal" required placeholder="0.00" value="${m?.montoObjetivo || ''}"></div>
-                <div class="field"><label for="fm-act">Ya ahorrado</label><input id="fm-act" name="montoActual" inputmode="decimal" placeholder="0.00" value="${m?.montoActual || ''}"></div>
+                <div class="field"><label for="fm-act">Ya ahorrado</label><input id="fm-act" name="montoActual" inputmode="decimal" placeholder="0.00" value="${m?.abonado || ''}">${m?.deApartado || m?.deCuenta ? '<span class="hint">Sin contar lo apartado</span>' : ''}</div>
             </div>
             <div class="field"><label for="fm-fecha">Fecha límite (opcional)</label><input id="fm-fecha" name="fechaLimite" type="date" value="${m?.fechaLimite || ''}"></div>
             <div class="hoja-foot">
@@ -239,7 +240,7 @@ export function abrirMovimientoMeta(id, retiro = false) {
     abrirHoja({
         titulo: `${retiro ? 'Retirar de' : 'Abonar a'} ${m.nombre}`,
         html: `<form data-submit="moverMeta" data-id="${escapeHtml(id)}" data-signo="${retiro ? -1 : 1}">
-            <p class="hint" style="margin-bottom:12px;">Llevas ${money(m.montoActual || 0)} de ${money(m.montoObjetivo || 0)}. Esto solo mueve el avance de la meta, no el saldo de tus cuentas.</p>
+            <p class="hint" style="margin-bottom:12px;">Llevas ${money(retiro ? m.abonado || 0 : m.montoActual || 0)} ${retiro ? 'abonados' : ''} de ${money(m.montoObjetivo || 0)}. Esto solo mueve el avance de la meta, no el saldo de tus cuentas.</p>
             <div class="field"><label for="mm-monto">Monto</label><input id="mm-monto" name="monto" inputmode="decimal" required autofocus class="num" style="font-size:22px; height:56px;" placeholder="0.00"></div>
             <div class="hoja-foot"><button type="submit" class="btn btn-primary">${retiro ? 'Retirar' : 'Abonar'}</button></div>
         </form>`,
@@ -252,8 +253,9 @@ on('moverMeta', async (form) => {
     const meta = sel.metas().find(m => m.id === form.dataset.id);
     const abono = Number(form.dataset.signo) > 0;
     const objetivo = Number(meta?.montoObjetivo) || 0, antes = Number(meta?.montoActual) || 0;
-    const cumple = abono && objetivo > 0 && antes < objetivo && antes + monto >= objetivo;
     await A.moverMeta(form.dataset.id, monto * Number(form.dataset.signo));
+    const despues = Number(sel.metas().find(m => m.id === form.dataset.id)?.montoActual) || 0;
+    const cumple = abono && objetivo > 0 && antes < objetivo && despues >= objetivo;
     cerrarHoja();
     if (cumple) {
         toast(`¡Meta cumplida! «${meta.nombre}» está completa`); confeti();

@@ -1,20 +1,24 @@
-import { sel } from '../core/store.js';
+import { sel, setUi } from '../core/store.js';
+import { on } from '../core/eventos.js';
+import { guardarAjustes } from '../core/actions.js';
 import { icon } from '../lib/icons.js';
-import { money, moneyPartes, pct, escapeHtml, nombreMes, nombreMesAnio, cuandoRelativo, fechaCorta } from '../lib/format.js';
+import { money, moneyPartes, pct, escapeHtml, nombreMes, nombreMesAnio, cuandoRelativo } from '../lib/format.js';
 import { pendienteRevisar } from '../components/por-revisar.js';
-import { cuentaFilaHTML, vacioHTML, monogramaHTML, colorCategoria, icoCat } from '../components/piezas.js';
-import { barrasIngresosGastos, sparkline, donaCategorias, colorSerie, MAX_SERIES } from '../components/graficas.js';
+import { cuentaFilaHTML, vacioHTML, colorCategoria } from '../components/piezas.js';
+import { barrasIngresosGastos, sparkline, donaCategorias, MAX_SERIES } from '../components/graficas.js';
 import { seriePatrimonio } from '../domain/saldos.js';
 import { resumenMes, serieMensual, variacion } from '../domain/analisis.js';
-import { estadoPago } from '../domain/tarjetas.js';
+import { loQueViene } from '../domain/calendario.js';
+import { totalApartado } from '../domain/apartados.js';
+import { bloquesInicio, moverBloque, alternarBloque } from '../domain/bloques.js';
 import { resumenPendiente } from '../components/resumen-mes.js';
 import { contar } from '../components/efectos.js';
-import { tarjetaAlcanciaHTML, abrirAlcancia, alcanciaSinMeta, abrirMetaAlcancia } from '../components/alcancia.js';
+import { apartadoHTML } from '../components/apartados.js';
 import { bibliotecaPendiente } from '../components/biblioteca-cuentas.js';
 import { deudasTerceros } from '../domain/terceros.js';
 import { proyectarFinDeMes } from '../domain/proyeccion.js';
-import { pendientes, proximos } from '../domain/recurrentes.js';
-import { mesKey, sumarMeses } from '../domain/fechas.js';
+import { pendientes } from '../domain/recurrentes.js';
+import { mesKey, sumarMeses, hoyISO, diasEntre } from '../domain/fechas.js';
 
 export const titulo = () => {
     const nombre = (sel.perfil().nombre || '').split(' ')[0];
@@ -54,7 +58,7 @@ function cuentasHTML() {
     const ocultas = cuentas.length - visibles.length;
     const deb = visibles.filter(c => c.tipo !== 'credito');
     const cre = visibles.filter(c => c.tipo === 'credito');
-    const bloque = (titulo, lista) => lista.length ? `<div><p class="lista-label">${titulo}</p><div class="lista">${lista.map(c => cuentaFilaHTML(c)).join('')}</div></div>` : '';
+    const bloque = (titulo, lista) => lista.length ? `<div><p class="lista-label">${titulo}</p><div class="lista">${lista.map(c => cuentaFilaHTML(c) + apartadoHTML(c)).join('')}</div></div>` : '';
     return `<section class="card">
         <div class="card-head"><h2 class="card-title">Cuentas</h2><a class="link" href="#/cuentas">Administrar${icon('chevron-right')}</a></div>
         <div class="cuentas-cols">${bloque('Débito y efectivo', deb)}${bloque('Crédito', cre)}</div>
@@ -85,37 +89,35 @@ function mesHTML() {
     </section>`;
 }
 
-function proximosHTML() {
-    const txs = sel.transacciones();
-    const items = [];
-    sel.cuentas().filter(c => c.tipo === 'credito' && c.diaPago).forEach(c => {
-        const e = estadoPago(c, txs);
-        if (!e || e.pago <= 0 || e.pagada) return;
-        items.push({ fecha: e.fechaPago, html: `<a class="fila fila-link" href="#/cuenta/${encodeURIComponent(c.id)}">
-            ${monogramaHTML(c)}
-            <div class="fila-body"><div class="fila-titulo">Pago ${escapeHtml(c.nombre)}</div><div class="fila-sub">${e.pagada ? `Pagada · límite ${fechaCorta(e.fechaPago)}` : e.dias < 0 ? 'Vencida' : `Vence ${cuandoRelativo(e.fechaPago)}`}${!e.pagada && e.abonado > 0 ? ` · abonado <span class="privado">${money(e.abonado)}</span>` : ''}</div></div>
-            <div class="fila-der"><span class="num privado">${money(e.pagada ? e.pago : e.pendiente)}</span>${e.pagada ? '<span class="badge badge-pos">Pagada</span>' : e.dias <= 3 ? `<span class="badge ${e.dias < 0 ? 'badge-neg' : 'badge-warn'}">${e.dias < 0 ? 'Atrasado' : e.dias === 0 ? 'Hoy' : `${e.dias} d`}</span>` : ''}</div>
-        </a>`, prioridad: e.pagada ? 2 : 0 });
-    });
+// Pagos, cortes e ingresos en una sola lista por fecha.
+const MAX_VIENE = 8;
+function vieneHTML() {
     const recs = sel.recurrentes();
     const pend = pendientes(recs);
-    pend.forEach(rec => items.push({ fecha: rec.proximaFecha, prioridad: 0, html: filaRec(rec, true) }));
-    proximos(recs, new Date(), 10).forEach(rec => items.push({ fecha: rec.proximaFecha, prioridad: 1, html: filaRec(rec, false) }));
-    items.sort((a, b) => a.prioridad - b.prioridad || a.fecha.localeCompare(b.fecha));
+    const items = loQueViene({ cuentas: sel.cuentas(), transacciones: sel.transacciones(), recurrentes: recs });
+    const resto = items.length - MAX_VIENE;
     return `<section class="card">
-        <div class="card-head"><h2 class="card-title">Próximos pagos</h2>${pend.length > 1 ? `<button class="link" data-action="generarPendientes">Registrar todos (${pend.length})</button>` : '<a class="link" href="#/planear/recurrentes">Pagos fijos' + icon('chevron-right') + '</a>'}</div>
-        ${items.length ? `<div class="lista">${items.map(i => i.html).join('')}</div>` : vacioHTML('calendar', 'Nada pendiente en los próximos 10 días.')}
+        <div class="card-head"><h2 class="card-title">Lo que viene</h2>${pend.length > 1 ? `<button class="link" data-action="generarPendientes">Registrar todos (${pend.length})</button>` : `<a class="link" href="#/planear/calendario">Calendario${icon('chevron-right')}</a>`}</div>
+        ${items.length ? `<div class="lista">${items.slice(0, MAX_VIENE).map(filaViene).join('')}</div>` : vacioHTML('calendar', 'Nada pendiente en los próximos 20 días.')}
+        ${resto > 0 ? `<a class="hint lv-mas" href="#/planear/calendario">Y ${resto} más en los próximos 20 días · ver calendario</a>` : ''}
     </section>`;
 }
 
-function filaRec(rec, pendiente) {
-    const cat = rec.tipo === 'gasto' ? sel.categoria(rec.categoriaId) : null;
-    return `<div class="fila">
-        <div ${cat ? icoCat(rec.categoriaId) : `class="fila-ico ${rec.tipo === 'ingreso' ? 'tono-pos' : ''}"`}>${icon(cat?.icono || 'coin')}</div>
-        <div class="fila-body"><div class="fila-titulo">${escapeHtml(rec.desc)}</div><div class="fila-sub">${pendiente ? `Pendiente desde ${cuandoRelativo(rec.proximaFecha).replace('hace ', '')}` : `Programado ${cuandoRelativo(rec.proximaFecha)}`} · ${escapeHtml(sel.cuenta(rec.cuentaId)?.nombre || 'Sin cuenta')}</div></div>
-        <div class="fila-der"><span class="num privado ${rec.tipo === 'ingreso' ? 'pos' : ''}">${rec.tipo === 'ingreso' ? '+' : ''}${money(rec.monto)}</span>
-            <button class="btn ${pendiente ? 'btn-primary' : 'btn-soft'} btn-sm" data-action="generarRecurrente" data-id="${escapeHtml(rec.id)}" style="margin-top:4px;">${pendiente ? 'Registrar' : 'Registrar ya'}</button></div>
-    </div>`;
+function filaViene(e) {
+    const [dia, mes] = [Number(e.fecha.slice(8)), nombreMes(e.fecha.slice(0, 7), 'short').toLowerCase().replace('.', '')];
+    const dias = diasEntre(hoyISO(), e.fecha);
+    const cuando = cuandoRelativo(e.fecha);
+    const cuenta = sel.cuenta(e.cuentaId)?.nombre || 'Sin cuenta';
+    const sub = e.tipo === 'pago' ? `${e.atrasado ? 'Vencida' : `Vence ${cuando}`}${e.estimado ? ' · estimado, aún no corta' : ''}${e.abonado > 0 ? ` · abonado <span class="privado">${money(e.abonado)}</span>` : ''}`
+        : e.tipo === 'corte' ? `Cierra el estado ${cuando}`
+        : `${e.atrasado ? `Pendiente desde ${cuando.replace('hace ', '')}` : cuando.charAt(0).toUpperCase() + cuando.slice(1)} · ${escapeHtml(cuenta)}`;
+    const ingreso = e.tipo === 'recurrente' && !e.sale;
+    const boton = e.primera ? `<button class="btn ${dias <= 0 ? 'btn-primary' : 'btn-soft'} btn-sm" data-action="generarRecurrente" data-id="${escapeHtml(e.recurrenteId)}" style="margin-top:4px;">${dias <= 0 ? 'Registrar' : 'Registrar ya'}</button>` : '';
+    const aviso = e.tipo === 'pago' && dias <= 3 ? `<span class="badge ${dias < 0 ? 'badge-neg' : 'badge-warn'}">${dias < 0 ? 'Atrasado' : dias === 0 ? 'Hoy' : `${dias} d`}</span>` : '';
+    const cuerpo = `<div class="lv-fecha ${e.atrasado ? 'neg' : ''}"><b>${dia}</b><small>${mes}</small></div>
+        <div class="fila-body"><div class="fila-titulo">${escapeHtml(e.titulo)}</div><div class="fila-sub">${sub}</div></div>
+        <div class="fila-der">${e.monto == null ? '' : `<span class="num privado ${ingreso ? 'pos' : ''}">${ingreso ? '+' : '−'}${money(e.monto)}</span>`}${aviso}${boton}</div>`;
+    return e.tipo === 'recurrente' ? `<div class="fila">${cuerpo}</div>` : `<a class="fila fila-link" href="#/cuenta/${encodeURIComponent(e.cuentaId)}">${cuerpo}</a>`;
 }
 
 // Categorías del mes; si hay más que colores, las menores se agrupan en "Otras".
@@ -149,6 +151,7 @@ function proyeccionActual() {
 function finMesHTML() {
     if (!sel.cuentas().some(c => c.tipo !== 'credito')) return '';
     const p = proyeccionActual();
+    const apartado = totalApartado(sel.cuentas(), sel.saldos());
     const dia = Number(p.minimo.fecha.slice(8));
     const titular = p.negativo
         ? `<p class="fin-titular neg">El día ${dia} te faltarían <span class="num privado">${money(Math.abs(p.minimo.saldo))}</span></p>`
@@ -157,7 +160,7 @@ function finMesHTML() {
     return `<section class="card">
         <div class="card-head"><h2 class="card-title">Fin de mes</h2><span class="card-meta">${p.diasRestantes ? `Faltan ${p.diasRestantes} día${p.diasRestantes === 1 ? '' : 's'}` : 'Hoy cierra el mes'}</span></div>
         ${titular}
-        <p class="hint" style="margin-top:2px;">Hoy tienes <span class="privado">${money(p.disponible)}</span> disponibles en débito y efectivo${p.negativo ? '' : `; tu punto más bajo será el día ${dia} (<span class="privado">${money(p.minimo.saldo)}</span>)`}.</p>
+        <p class="hint" style="margin-top:2px;">Hoy tienes <span class="privado">${money(p.disponible)}</span> disponibles en débito y efectivo${apartado ? ` (<span class="privado">${money(apartado)}</span> son tu apartado)` : ''}${p.negativo ? '' : `; tu punto más bajo será el día ${dia} (<span class="privado">${money(p.minimo.saldo)}</span>)`}.</p>
         <div class="grafica" style="height:70px; margin:12px 0 10px;"><canvas id="spark-fin" aria-label="Saldo disponible proyectado hasta fin de mes"></canvas></div>
         <div class="fin-chips">
             ${chip('+', 'Ingresos programados', p.detalle.ingresos)}
@@ -185,7 +188,6 @@ function pendientesHTML() {
     if (key) items.push({ attrs: `data-action="anResumen" data-mes="${key}" data-pendiente`, icono: 'sparkle', tono: 'accent', titulo: `Tu ${nombreMes(key).toLowerCase()} en resumen`, sub: 'Ya está listo' });
     const logos = bibliotecaPendiente();
     if (logos) items.push({ attrs: 'data-action="abrirBiblioteca"', icono: 'landmark', tono: 'info', titulo: 'Logos de tus cuentas', sub: `${logos} por elegir: el tuyo o el de la biblioteca` });
-    if (alcanciaSinMeta()) items.push({ attrs: 'data-action="abrirMetaAlcancia"', icono: 'coin', tono: 'accent', titulo: 'Tu alcancía no suma a ninguna meta', sub: 'Toca para elegir la meta' });
     if (!items.length) return '';
     return `<div class="pendientes ${items.length === 1 ? 'uno' : ''}">${items.map(it => `<button class="pendiente" ${it.attrs}>
         <span class="pendiente-ico tono-${it.tono}">${icon(it.icono)}</span>
@@ -193,24 +195,51 @@ function pendientesHTML() {
     </button>`).join('')}</div>`;
 }
 
+// ---------- Bloques: orden y visibilidad ----------
+const PINTAR = { cuentas: cuentasHTML, viene: vieneHTML, mes: mesHTML, finmes: finMesHTML, categorias: categoriasHTML };
+const MEDIOS = ['viene', 'categorias'];   // en computadora van lado a lado si están los dos
+let editando = false;
+export function alEntrar() { editando = false; }
+
+function bloquesHTML() {
+    const bloques = bloquesInicio(sel.ajustes().inicio);
+    if (editando) return `<section class="card">
+        <p class="hint" style="margin-bottom:6px;">Ordena los bloques con las flechas y oculta los que no uses.</p>
+        ${bloques.map((b, i) => {
+            const btn = (accion, ico, texto, extra = '') => `<button class="icon-btn" data-action="${accion}" data-id="${b.id}" ${extra} aria-label="${texto} ${b.nombre}">${icon(ico)}</button>`;
+            return `<div class="bloque-ed ${b.oculto ? 'oculto' : ''}"><b>${b.nombre}</b>
+                ${btn('iniMover', 'arrow-up', 'Subir', `data-paso="-1" ${i === 0 ? 'disabled' : ''}`)}${btn('iniMover', 'arrow-down', 'Bajar', `data-paso="1" ${i === bloques.length - 1 ? 'disabled' : ''}`)}
+                ${btn('iniOcultar', b.oculto ? 'eye-off' : 'eye', b.oculto ? 'Mostrar' : 'Ocultar')}</div>`;
+        }).join('')}
+    </section>`;
+    const visibles = bloques.filter(b => !b.oculto);
+    const par = MEDIOS.every(id => visibles.some(b => b.id === id));
+    return `<div class="inicio-bloques">${visibles.map(b => {
+        const html = PINTAR[b.id]();
+        return html ? `<div class="${par && MEDIOS.includes(b.id) ? 'medio' : ''}">${html}</div>` : '';
+    }).join('')}</div>`;
+}
+
 export function render() {
     return `${pendientesHTML()}${heroHTML()}
-        <div class="stack" style="margin-top:14px;">
-            ${tarjetaAlcanciaHTML()}
-            ${cuentasHTML()}
-            ${mesHTML()}
-            ${finMesHTML()}
-            <div class="grid-2">${proximosHTML()}${categoriasHTML()}</div>
-        </div>`;
+        <div class="inicio-barra"><button class="btn ${editando ? 'btn-primary' : 'btn-soft'} btn-sm" data-action="iniEditar">${icon(editando ? 'check' : 'settings')}${editando ? 'Listo' : 'Personalizar'}</button></div>
+        ${bloquesHTML()}`;
 }
+
+on('iniEditar', () => { editando = !editando; setUi({}); });
+// Tras guardar se repinta la vista: el foco vuelve al mismo botón.
+async function guardarBloques(el, inicio) {
+    const { action, id, paso } = el.dataset;
+    await guardarAjustes({ inicio });
+    document.querySelector(`[data-action="${action}"][data-id="${id}"]${paso ? `[data-paso="${paso}"]` : ''}`)?.focus({ preventScroll: true });
+}
+on('iniMover', (el) => guardarBloques(el, moverBloque(sel.ajustes().inicio, el.dataset.id, Number(el.dataset.paso))));
+on('iniOcultar', (el) => guardarBloques(el, alternarBloque(sel.ajustes().inicio, el.dataset.id)));
 
 // El patrimonio cuenta desde la última cifra que viste cuando cambia.
 let netoMostrado = null;
 
-export function montar(el, params = {}) {
-    // Desde el aviso de las 9 pm (#/inicio?alcancia=1): abre la hoja una sola vez.
-    if (params.alcancia) { location.replace('#/inicio'); setTimeout(abrirAlcancia, 250); }
-    if (params.alcanciaMeta) { location.replace('#/inicio'); setTimeout(() => { if (alcanciaSinMeta()) abrirMetaAlcancia(); }, 250); }
+export function montar() {
     const neto = sel.patrimonio().neto;
     if (netoMostrado != null && Math.abs(netoMostrado - neto) > 0.009) contar(document.getElementById('hero-total'), netoMostrado, neto);
     netoMostrado = neto;

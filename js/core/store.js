@@ -5,7 +5,7 @@
 import { calcularSaldos, patrimonio, porCobrar, msiPorVenir } from '../domain/saldos.js';
 import { construirAvisos } from '../domain/notificaciones.js';
 import { categoriasDelMes } from '../domain/topes.js';
-import { esMetaAuto } from '../domain/alcancia.js';
+import { metasConCuentas } from '../domain/apartados.js';
 import { mesKey } from '../domain/fechas.js';
 
 const listeners = new Set();
@@ -76,21 +76,17 @@ export const sel = {
     saldos: () => memorizar('saldos', () => calcularSaldos(Object.values(store.datos.cuentas), Object.values(store.datos.transacciones))),
     saldo: (id) => sel.saldos()[id] || 0,
     patrimonio: () => memorizar('patrimonio', () => patrimonio(Object.values(store.datos.cuentas), sel.saldos(), porCobrar(sel.transacciones(), Object.values(store.datos.cuentas)), msiPorVenir(Object.values(store.datos.cuentas), sel.transacciones()))),
-    // Una meta ligada a una cuenta (la Alcancía) suma el saldo de esa cuenta a lo que ya llevas
-    // abonado; `deCuenta` es esa parte.
-    metas: () => memorizar('metas', () => Object.values(store.datos.metas)
-        .map(m => {
-            if (!m.cuentaId || !store.datos.cuentas[m.cuentaId]) return m;
-            const deCuenta = sel.saldo(m.cuentaId);
-            return { ...m, deCuenta, auto: esMetaAuto(m), montoActual: Math.round(((Number(m.montoActual) || 0) + deCuenta) * 100) / 100 };
-        })
+    // Avance de cada meta con lo apartado y la cuenta ligada (domain/apartados.js). La meta que
+    // la app creaba sola para la antigua alcancía no se muestra si nunca le abonaste nada.
+    metas: () => memorizar('metas', () => metasConCuentas(Object.values(store.datos.metas), Object.values(store.datos.cuentas), sel.saldos())
+        .filter(m => !((m.auto || (m.cuentaId && m.nombre === 'Alcancía de morralla')) && !(m.abonado > 0) && !(m.deApartado > 0)))
         .sort((a, b) => (a.fechaLimite || '9999').localeCompare(b.fechaLimite || '9999'))),
     plantillas: () => memorizar('plantillas', () => Object.values(store.datos.plantillas).sort((a, b) => (a.creadoEn || 0) - (b.creadoEn || 0))),
     retos: () => memorizar('retos', () => Object.values(store.datos.retos).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''))),
     recurrentes: () => memorizar('recs', () => Object.values(store.datos.recurrentes).sort((a, b) => (a.proximaFecha || '').localeCompare(b.proximaFecha || ''))),
     avisos: () => memorizar('avisos', () => construirAvisos({
         cuentas: sel.cuentas(), transacciones: sel.transacciones(), categorias: sel.categorias(),
-        metas: sel.metas(), recurrentes: sel.recurrentes(), descartadas: store.datos.notifDescartadas,
+        metas: sel.metas(), saldos: sel.saldos(), recurrentes: sel.recurrentes(), descartadas: store.datos.notifDescartadas,
     })),
     perfil: () => store.datos.perfil || {},
     ajustes: () => store.datos.ajustes || {},
