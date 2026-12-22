@@ -360,3 +360,9 @@ input.etiqueta-input { width: 130px; height: 30px; padding: 0 11px; border-radiu
 .inst-grupo:first-child { margin-top: 0; }
 .inst-vacio { grid-column: 1 / -1; }
 .inst-grid { max-height: 360px; }
+
+/* ---------- Novedades ---------- */
+.novedades { display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.novedades b { color: var(--text); }
+.nov-ejemplo { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--r-lg); background: var(--surface-2); font-size: 14px; }
+#fc-plazo-ej.neg { color: var(--neg); }

@@ -9,7 +9,7 @@
 
 import { hoyISO, mesKey, sumarMeses, sumarDias, ultimoDiaMes, diasEntre, fechaEnMes } from './fechas.js';
 import { siguienteFecha } from './recurrentes.js';
-import { fechaPagoDe, montoEstado, abonadoDesde } from './tarjetas.js';
+import { fechaPagoDe, montoEstado, abonadoDesde, estaMarcada } from './tarjetas.js';
 import { esDeTercero } from './terceros.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -63,13 +63,13 @@ export function proyectarFinDeMes({ cuentas = [], saldos = {}, transacciones = [
     });
 
     // Pagos de tarjeta: lo pendiente de cada estado cuya fecha límite cae este mes.
-    // (Su estado puede cerrar el mes pasado o este.) Si la fecha ya pasó, se cuenta mañana.
+    // (Su estado puede cerrar este mes o hasta dos antes, según su plazo.) Si la fecha ya pasó, se cuenta mañana.
     cuentas.filter(c => c.tipo === 'credito' && c.diaPago).forEach(c => {
-        [sumarMeses(mes, -1), mes].forEach(mesCorte => {
+        [sumarMeses(mes, -2), sumarMeses(mes, -1), mes].forEach(mesCorte => {
             const corte = fechaEnMes(mesCorte, c.diaCorte || 1);
             const limite = fechaPagoDe(c, corte);
             if (limite < `${mes}-01` || limite > fin) return;
-            const marcada = c.pagadoPeriodo === mesKey(corte);
+            const marcada = estaMarcada(c, mesKey(corte));
             const abonado = corte <= h ? abonadoDesde(c, transacciones, corte) : 0;
             const pendiente = marcada ? 0 : r2(montoEstado(c, transacciones, corte) - abonado);
             if (pendiente <= 0) return;

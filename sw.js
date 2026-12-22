@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morralla-cache-v64'; // v64: ondas del papel recortado con el acento
+const CACHE_NAME = 'morralla-cache-v65'; // v65: Tarjetas: día de corte, día de pago y meses de plazo; pantalla de Novedades
 
 const urlsToCache = [
     './',
@@ -26,6 +26,7 @@ const urlsToCache = [
     './js/components/formularios.js',
     './js/components/gestos.js',
     './js/components/graficas.js',
+    './js/components/novedades.js',
     './js/components/piezas.js',
     './js/components/por-revisar.js',
     './js/components/registro.js',
@@ -50,6 +51,7 @@ const urlsToCache = [
     './js/domain/migracion.js',
     './js/domain/msi.js',
     './js/domain/notificaciones.js',
+    './js/domain/plazos.js',
     './js/domain/proyeccion.js',
     './js/domain/recordatorios.js',
     './js/domain/recurrentes.js',

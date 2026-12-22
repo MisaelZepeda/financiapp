@@ -8,7 +8,8 @@ import { generarOcurrencia, primeraFecha } from '../domain/recurrentes.js';
 import { slugCategoria, iconoSugerido } from '../domain/categorias.js';
 import { hoyISO, mesKey } from '../domain/fechas.js';
 import { esMetaAuto } from '../domain/alcancia.js';
-import { ultimoCorte } from '../domain/tarjetas.js';
+import { ultimoCorte, estadoPago } from '../domain/tarjetas.js';
+import { plazosPorMigrar } from '../domain/plazos.js';
 import { normalizarNombre } from '../domain/applepay.js';
 
 const datos = () => store.datos;
@@ -77,8 +78,16 @@ export function borrarCuenta(id) {
 }
 
 export function marcarTarjetaPagada(id, pagada) {
-    const cuenta = datos().cuentas[id];
-    return actualizar({ [`cuentas/${id}/pagadoPeriodo`]: pagada && cuenta ? mesKey(ultimoCorte({ ...cuenta, id })) : null });
+    const cuenta = datos().cuentas[id] && { ...datos().cuentas[id], id };
+    // Se marca el estado que se está mostrando (puede no ser el del último corte).
+    const periodo = pagada && cuenta ? estadoPago(cuenta, sel.transacciones())?.periodo || mesKey(ultimoCorte(cuenta)) : null;
+    return actualizar({ [`cuentas/${id}/pagadoPeriodo`]: periodo });
+}
+
+// Una sola vez por usuario: guarda el plazo de pago de sus tarjetas (ver domain/plazos.js).
+export function migrarPlazos() {
+    if (datos().ajustes?.plazosMigrados) return Promise.resolve();
+    return actualizar({ ...plazosPorMigrar(datos().cuentas), 'ajustes/plazosMigrados': true });
 }
 
 // ---------- Categorías ----------

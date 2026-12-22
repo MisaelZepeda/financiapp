@@ -5,11 +5,12 @@ import { sel } from '../core/store.js';
 import * as A from '../core/actions.js';
 import { abrirHoja, cerrarHoja, hojaAbierta, toast, confirmar } from './capas.js';
 import { icon } from '../lib/icons.js';
-import { escapeHtml, money } from '../lib/format.js';
+import { escapeHtml, money, fechaLarga } from '../lib/format.js';
 import { ICONOS_CATEGORIA, COLORES_CATEGORIA } from '../domain/categorias.js';
 import { colorCategoria, logoImgHTML } from './piezas.js';
 import { INSTITUCIONES, COLORES_CUENTA, GRUPOS_INSTITUCION, institucionDe, institucionPorId, logoDeInstitucion, buscarInstituciones } from '../domain/instituciones.js';
 import { FRECUENCIAS } from '../domain/recurrentes.js';
+import { ultimoCorte, fechaPagoDe, mesesPagoDe, plazoPorDefecto, errorFechasTarjeta } from '../domain/tarjetas.js';
 import { navegar } from '../core/router.js';
 import { confeti, monedaAlcancia } from './efectos.js';
 
@@ -91,6 +92,8 @@ export function abrirFormCuenta(id = null) {
     const tipo = c?.tipo || 'debito';
     // Institución: la guardada o la que se reconozca por el texto del banco.
     fc = { inst: c ? (institucionDe(c)?.id || null) : null, color: c?.color || null, banco: c?.banco || '' };
+    const plazo = c?.diaPago ? mesesPagoDe(c) : 0;
+    fc.plazoElegido = !!c?.diaPago && plazo !== plazoPorDefecto(c.diaCorte, c.diaPago);   // si lo eligió a mano, no se cambia solo
     abrirHoja({
         titulo: c ? 'Editar cuenta' : 'Nueva cuenta',
         html: `<form data-submit="guardarCuenta" data-id="${escapeHtml(id || '')}">
@@ -108,9 +111,12 @@ export function abrirFormCuenta(id = null) {
                 <div class="field" data-solo="cre"><label for="fc-lim">Límite</label><input id="fc-lim" name="limite" inputmode="decimal" placeholder="0.00" value="${c?.limite || ''}"></div>
             </div>
             <div class="field-row" data-solo="cre">
-                <div class="field"><label for="fc-corte">Día de corte</label><input id="fc-corte" name="diaCorte" type="number" min="1" max="31" value="${c?.diaCorte || ''}"></div>
-                <div class="field"><label for="fc-pago">Día de pago</label><input id="fc-pago" name="diaPago" type="number" min="1" max="31" value="${c?.diaPago || ''}"></div>
+                <div class="field"><label for="fc-corte">Día de corte</label><input id="fc-corte" name="diaCorte" type="number" inputmode="numeric" min="1" max="31" value="${c?.diaCorte || ''}" data-input="fcFechas"></div>
+                <div class="field"><label for="fc-pago">Día de pago</label><input id="fc-pago" name="diaPago" type="number" inputmode="numeric" min="1" max="31" value="${c?.diaPago || ''}" data-input="fcFechas"></div>
             </div>
+            <div class="field" data-solo="cre"><label for="fc-plazo">¿En qué mes se paga?</label>
+                <select id="fc-plazo" name="mesesPago" data-change="fcPlazo">${PLAZOS.map((t, m) => `<option value="${m}" ${m === plazo ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                <span class="hint" id="fc-plazo-ej" aria-live="polite"></span></div>
             <div class="field" data-solo="deb-only"><label for="fc-clabe">CLABE (opcional)</label><input id="fc-clabe" name="clabe" inputmode="numeric" maxlength="18" pattern="\\d{18}" placeholder="18 dígitos" value="${escapeHtml(c?.clabe || '')}"></div>
             <details class="fc-mas"><summary>Logo propio (opcional)</summary>
                 <div class="field" style="margin-top:8px;"><label for="fc-logo">Enlace a una imagen</label><input id="fc-logo" name="icono" type="url" placeholder="https://…" value="${escapeHtml(c?.icono || '')}">
@@ -120,9 +126,36 @@ export function abrirFormCuenta(id = null) {
                 <button type="submit" class="btn btn-primary">${c ? 'Guardar cambios' : 'Agregar cuenta'}</button>
             </div>
         </form>`,
-        alMontar: (hoja) => aplicarTipoCuenta(hoja, tipo),
+        alMontar: (hoja) => { aplicarTipoCuenta(hoja, tipo); pintarEjemploPlazo(); },
     });
 }
+
+// ---------- Fechas de la tarjeta ----------
+const PLAZOS = ['El mismo mes del corte', 'El mes siguiente al corte', 'Dos meses después del corte'];   // índice = mesesPago
+
+function fechasDelForm(form) {
+    return { diaCorte: n(form, 'diaCorte') || null, diaPago: n(form, 'diaPago') || null, mesesPago: n(form, 'mesesPago') };
+}
+
+// Debajo del plazo: el ejemplo con fechas reales, o qué falta corregir.
+function pintarEjemploPlazo() {
+    const form = hojaAbierta()?.querySelector('form'), el = form?.querySelector('#fc-plazo-ej');
+    if (!el) return;
+    const f = fechasDelForm(form);
+    const error = errorFechasTarjeta(f);
+    el.classList.toggle('neg', !!error);
+    if (error) { el.textContent = error; return; }
+    if (!f.diaPago) { el.textContent = 'Con el corte y el pago se calcula tu próxima fecha límite.'; return; }
+    const corte = ultimoCorte(f);
+    el.textContent = `Lo que cortó el ${fechaLarga(corte)} se paga a más tardar el ${fechaLarga(fechaPagoDe(f, corte))}.`;
+}
+
+on('fcFechas', () => {
+    const form = hojaAbierta().querySelector('form'), f = fechasDelForm(form);
+    if (!fc.plazoElegido && f.diaCorte && f.diaPago) form.elements.mesesPago.value = plazoPorDefecto(f.diaCorte, f.diaPago);
+    pintarEjemploPlazo();
+}, 'input');
+on('fcPlazo', () => { fc.plazoElegido = true; pintarEjemploPlazo(); }, 'change');
 
 function aplicarTipoCuenta(hoja, tipo) {
     hoja.querySelector('[name="tipo"]').value = tipo;
@@ -140,8 +173,12 @@ on('guardarCuenta', async (form) => {
     const icono = v(form, 'icono'); cuenta.icono = icono || null;
     cuenta.digitos = tipo !== 'efectivo' ? v(form, 'digitos') || null : null;
     cuenta.clabe = tipo === 'debito' ? v(form, 'clabe') || null : null;
-    if (tipo === 'credito') { cuenta.limite = n(form, 'limite'); cuenta.diaCorte = n(form, 'diaCorte') || null; cuenta.diaPago = n(form, 'diaPago') || null; }
-    else { cuenta.limite = null; cuenta.diaCorte = null; cuenta.diaPago = null; cuenta.pagadoPeriodo = null; }
+    if (tipo === 'credito') {
+        const f = fechasDelForm(form), error = errorFechasTarjeta(f);
+        if (error) { form.elements[f.diaCorte ? 'diaPago' : 'diaCorte'].focus(); return toast(error, { tipo: 'error' }); }
+        cuenta.limite = n(form, 'limite');
+        Object.assign(cuenta, f, { mesesPago: f.diaPago ? f.mesesPago : null });
+    } else { cuenta.limite = null; cuenta.diaCorte = null; cuenta.diaPago = null; cuenta.mesesPago = null; cuenta.pagadoPeriodo = null; }
     const id = await A.guardarCuenta(cuenta, n(form, 'saldo'));
     cerrarHoja();
     toast(form.dataset.id ? 'Cuenta actualizada' : 'Cuenta agregada');

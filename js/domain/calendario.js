@@ -2,7 +2,7 @@
 // monto), recurrentes programados y compras a MSI que terminan.
 
 import { fechaEnMes, sumarMeses, ultimoDiaMes, hoyISO, aFecha } from './fechas.js';
-import { fechaPagoDe, montoEstado, abonadoDesde } from './tarjetas.js';
+import { fechaPagoDe, montoEstado, abonadoDesde, estaMarcada } from './tarjetas.js';
 import { siguienteFecha } from './recurrentes.js';
 import { detalleMSI } from './msi.js';
 
@@ -19,14 +19,14 @@ export function eventosMes(key, { cuentas = [], transacciones = [], recurrentes 
     cuentas.filter(c => c.tipo === 'credito').forEach(c => {
         if (c.diaCorte) eventos.push({ fecha: fechaEnMes(key, c.diaCorte), tipo: 'corte', titulo: `Corte ${c.nombre}`, monto: null, sale: false, cuentaId: c.id });
         if (!c.diaPago) return;
-        // El estado que se paga este mes puede cerrar este mes o el anterior.
-        [sumarMeses(key, -1), key].forEach(mesCorte => {
+        // El estado que se paga este mes puede cerrar este mes o hasta dos antes (mesesPago).
+        [sumarMeses(key, -2), sumarMeses(key, -1), key].forEach(mesCorte => {
             const corte = fechaEnMes(mesCorte, c.diaCorte || 1);
             const fecha = fechaPagoDe(c, corte);
             if (fecha < desde || fecha > hasta) return;
             const monto = montoEstado(c, transacciones, corte);
             const cerrado = corte <= h;
-            const pagado = cerrado && (c.pagadoPeriodo === corte.slice(0, 7) || (monto > 0 && abonadoDesde(c, transacciones, corte) >= monto));
+            const pagado = cerrado && (estaMarcada(c, corte.slice(0, 7)) || (monto > 0 && abonadoDesde(c, transacciones, corte) >= monto));
             eventos.push({ fecha, tipo: 'pago', titulo: `Pago ${c.nombre}`, monto, estimado: !cerrado, sale: true, pagado, cuentaId: c.id });
         });
         transacciones.filter(t => t.tipo === 'gasto' && t.cuentaId === c.id && Number(t.msi) > 1).forEach(t => {

@@ -21,7 +21,7 @@
  */
 
 import { calcularSaldos } from '../../js/domain/saldos.js';
-import { estadoPago, ultimoCorte } from '../../js/domain/tarjetas.js';
+import { estadoPago, ultimoCorte, mesesPagoDe, plazoPorDefecto, errorFechasTarjeta } from '../../js/domain/tarjetas.js';
 import { resumenMes } from '../../js/domain/analisis.js';
 import { deudasTerceros, pendientesPorCompra } from '../../js/domain/terceros.js';
 import { topeEnMes, SIN_TOPE } from '../../js/domain/topes.js';
@@ -129,7 +129,7 @@ export function cuentaPublica(c, d, saldos, hoy) {
             const proximoCorte = fechaEnMes(sumarMeses(mesKey(corte), 1), c.diaCorte || 1);
             return {
                 ...base, deuda, limite, disponible: limite ? r2(limite - deuda) : null,
-                diaCorte: c.diaCorte || null, diaPago: c.diaPago || null,
+                diaCorte: c.diaCorte || null, diaPago: c.diaPago || null, mesesPago: c.diaPago ? mesesPagoDe(c) : null,
                 ultimoCorte: corte, proximoCorte,
                 proximoPago: e ? { fechaLimite: e.fechaPago, monto: e.pago, abonado: e.abonado, pendiente: e.pendiente, pagado: e.pagada } : null,
             };
@@ -140,7 +140,7 @@ export function cuentaPublica(c, d, saldos, hoy) {
 export function validarCuenta(entrada, v4, { previo = null, hoy = new Date() } = {}) {
     const d = datosDe(v4);
     const b = entrada && typeof entrada === 'object' && !Array.isArray(entrada) ? entrada : {};
-    const permitidos = previo ? ['nombre', 'banco', 'digitos', 'limite', 'diaCorte', 'diaPago'] : ['nombre', 'banco', 'digitos', 'tipo', 'limite', 'diaCorte', 'diaPago', 'saldoInicial'];
+    const permitidos = previo ? ['nombre', 'banco', 'digitos', 'limite', 'diaCorte', 'diaPago', 'mesesPago'] : ['nombre', 'banco', 'digitos', 'tipo', 'limite', 'diaCorte', 'diaPago', 'mesesPago', 'saldoInicial'];
     const extra = Object.keys(b).filter(k => !permitidos.includes(k));
     if (extra.length) return { error: previo ? `No se puede cambiar ${extra.join(', ')} por API (tipo y saldos se mueven con movimientos)` : `Campos no reconocidos: ${extra.join(', ')}` };
     if (previo && !Object.keys(b).length) return { error: 'Manda al menos un campo a cambiar' };
@@ -156,13 +156,25 @@ export function validarCuenta(entrada, v4, { previo = null, hoy = new Date() } =
         if (b.digitos === null || b.digitos === '') c.digitos = null;
         else { const dg = String(b.digitos); if (!/^\d{4}$/.test(dg)) return { error: 'digitos deben ser 4 números, como texto ("0582")' }; c.digitos = dg; }
     }
-    const credito = ['limite', 'diaCorte', 'diaPago'].filter(k => k in b);
+    const credito = ['limite', 'diaCorte', 'diaPago', 'mesesPago'].filter(k => k in b);
     if (credito.length && tipo !== 'credito') return { error: `${credito.join(', ')} solo aplican a tarjetas de crédito` };
     if ('limite' in b) { const n = Number(b.limite); if (b.limite !== null && !(n > 0)) return { error: 'limite debe ser mayor que 0' }; c.limite = b.limite === null ? null : r2(n); }
     for (const k of ['diaCorte', 'diaPago']) if (k in b) {
         const n = Number(b[k]);
         if (b[k] !== null && !(Number.isInteger(n) && n >= 1 && n <= 31)) return { error: `${k} debe ser un día del 1 al 31` };
         c[k] = b[k] === null ? null : n;
+    }
+    if ('mesesPago' in b) c.mesesPago = b.mesesPago === '' ? null : b.mesesPago;
+    else if ('diaCorte' in b || 'diaPago' in b) {
+        // Sin mesesPago: si la tarjeta usaba el plazo de siempre, se recalcula con los días nuevos.
+        const usual = !previo || mesesPagoDe(previo) === plazoPorDefecto(previo.diaCorte, previo.diaPago);
+        if (usual) c.mesesPago = c.diaPago ? plazoPorDefecto(c.diaCorte, c.diaPago) : null;
+    }
+    // Solo si la petición toca las fechas; sin diaCorte se sigue suponiendo el día 1, como antes.
+    if (['diaCorte', 'diaPago', 'mesesPago'].some(k => k in b)) {
+        const mal = errorFechasTarjeta({ ...c, diaCorte: c.diaCorte || 1 });
+        if (mal) return { error: mal };
+        if (c.mesesPago !== null && c.mesesPago !== undefined) c.mesesPago = Number(c.mesesPago);
     }
     if (!previo) {
         const si = 'saldoInicial' in b ? Number(b.saldoInicial) : 0;

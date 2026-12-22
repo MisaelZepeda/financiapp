@@ -23,6 +23,7 @@ import { confirmarMigracion, selectorTema } from './views/ajustes.js';
 import './components/gestos.js';
 import './components/detalle-tx.js';
 import { iniciarPush } from './lib/push.js';
+import { ofrecerNovedades } from './components/novedades.js';
 import { consejoAlAzar } from './domain/consejos.js';
 import { buscarPorNombre } from './domain/autocategoria.js';
 
@@ -145,7 +146,10 @@ function alRecibirDatos(datos, uid) {
     const guardada = aj.apariencia3 || {};   // apariencia3: estilo neumórfico
     if ((guardada.tema && guardada.tema !== ap.tema) || (guardada.acento !== undefined && (guardada.acento || null) !== (ap.acento || null)) || (guardada.estilo && guardada.estilo !== ap.estilo)) aplicarApariencia({ tema: guardada.tema, acento: guardada.acento || null, estilo: guardada.estilo });
     setDatos(datos);
+    // Solo con datos recién llegados (no con la copia local, que puede estar atrasada).
+    if (uid || store.demo) A.migrarPlazos().catch((e) => console.warn('Migración de plazos pendiente', e));
     mostrarApp();
+    if (uid) ofrecerNovedades();
 }
 
 // La pantalla de carga muestra un consejo de Tlaco; se deja al menos
